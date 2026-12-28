@@ -50,3 +50,15 @@ build/
 # Large backup file
 medical_chunks_source_backup.json
 backend/candidate_inferences.json
+# Temporary backup files
+*.bak
+*.backup*
+*.before_*
+*_before_*
+
+# Generated images
+static/generated_images/
+
+# Temporary SPARQL debugging files
+sparql_api_test.txt
+sparql_debug.txt

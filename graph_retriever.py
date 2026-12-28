@@ -1,100 +1,257 @@
+
 # ============================================================
-# GRAPH RETRIEVER
+# NEO4J MEDICAL GRAPH RETRIEVER
+# Dynamic, evidence-driven graph retrieval
 # ============================================================
 
-import json
-
-GRAPH_FILE = "medical_knowledge_graph.json"
-
-print("Loading Medical Knowledge Graph...")
-
-with open(GRAPH_FILE, "r", encoding="utf-8") as f:
-    graph = json.load(f)
-
-nodes = graph["nodes"]
-edges = graph["edges"]
-
-# ------------------------------------------------------------
-# Fast lookup dictionaries
-# ------------------------------------------------------------
-
-name_to_node = {}
-id_to_node = {}
-
-for node in nodes:
-
-    name = node.get("canonical_name", node.get("name", "")).lower()
-
-    if name:
-        name_to_node[name] = node
-
-    id_to_node[node["id"]] = node
-
-print(f"Loaded {len(nodes)} nodes.")
-print(f"Loaded {len(edges)} edges.")
+import os
+from neo4j import GraphDatabase
 
 
 # ============================================================
-# FIND ENTITY
+# NEO4J CONFIGURATION
 # ============================================================
+
+NEO4J_URI = os.getenv(
+    "NEO4J_URI",
+    "bolt://127.0.0.1:7687"
+)
+
+NEO4J_USERNAME = os.getenv(
+    "NEO4J_USERNAME",
+    "neo4j"
+)
+
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD")
+
+NEO4J_DATABASE = os.getenv(
+    "NEO4J_DATABASE",
+    "neo4j"
+)
+
+_driver = None
+
+
+def get_driver():
+
+    global _driver
+
+    if _driver is None:
+
+        if not NEO4J_PASSWORD:
+            raise RuntimeError(
+                "NEO4J_PASSWORD is not configured. "
+                "Set it in your PowerShell environment."
+            )
+
+        _driver = GraphDatabase.driver(
+            NEO4J_URI,
+            auth=(NEO4J_USERNAME, NEO4J_PASSWORD)
+        )
+
+        _driver.verify_connectivity()
+
+        print("Connected to Neo4j successfully.")
+
+    return _driver
+
+
+def close_driver():
+
+    global _driver
+
+    if _driver is not None:
+        _driver.close()
+        _driver = None
+
+
+# ============================================================
+# DYNAMIC QUERY TERM EXTRACTION
+# ============================================================
+
+def extract_query_terms(query):
+
+    """
+    Extract terms from the user's question dynamically.
+
+    No predefined medical symptom or disease vocabulary.
+    """
+
+    return list({
+        word.lower().strip(".,?!:;()[]{}\"'")
+        for word in query.split()
+        if len(word.strip(".,?!:;()[]{}\"'")) >= 4
+    })
+
+
+# ============================================================
+# SEARCH MEDICAL CONCEPTS
+# ============================================================
+
+def search_entities(query, limit=10):
+
+    terms = extract_query_terms(query)
+
+    if not terms:
+        return []
+
+    cypher = """
+    MATCH (n)
+    WHERE
+        (n:MedicalGraphEntity OR n:OntologyConcept)
+        AND any(
+            term IN $terms
+            WHERE toLower(
+                coalesce(n.name, n.canonical_name, '')
+            ) CONTAINS term
+        )
+
+    RETURN
+        n.id AS id,
+        coalesce(n.name, n.canonical_name) AS name,
+        labels(n) AS labels,
+        coalesce(n.ontology_class, n.type, n.node_type) AS concept_type
+
+    LIMIT $limit
+    """
+
+    with get_driver().session(
+        database=NEO4J_DATABASE
+    ) as session:
+
+        records = session.run(
+            cypher,
+            terms=terms,
+            limit=limit
+        )
+
+        return [dict(record) for record in records]
+
 
 def find_entity(query):
 
-    query = query.lower().strip()
+    results = search_entities(query, limit=20)
 
-    if query in name_to_node:
-        return name_to_node[query]
+    if not results:
+        return None
 
-    matches = []
+    query_lower = query.lower().strip()
 
-    for name, node in name_to_node.items():
-        if query in name:
-            matches.append(node)
+    # Prefer exact matches.
+    for entity in results:
 
-    if matches:
-        matches.sort(
-            key=lambda n: len(
-                n.get("canonical_name", n.get("name", ""))
-            )
-        )
-        return matches[0]
+        if entity["name"].lower() == query_lower:
+            return entity
 
-    return None
+    return results[0]
+
 
 # ============================================================
-# SEARCH MULTIPLE ENTITIES
+# RETRIEVE CONCEPTS MENTIONED BY DOCUMENT CHUNKS
 # ============================================================
 
-def search_entities(query, limit=5):
+def get_chunk_concepts(chunk_ids):
 
-    query = query.lower().strip()
-
-    if not query:
+    if not chunk_ids:
         return []
 
-    matches = []
-
-    for name, node in name_to_node.items():
-
-        if query == name:
-            score = 3
-
-        elif name.startswith(query):
-            score = 2
-
-        elif query in name:
-            score = 1
-
-        else:
-            continue
-
-        matches.append((score, len(name), node))
-
-    matches.sort(
-        key=lambda item: (-item[0], item[1])
+    cypher = """
+    MATCH (chunk:MedicalGraphEntity)-[:MENTIONS]->(
+        concept:MedicalGraphEntity
     )
 
-    return [item[2] for item in matches[:limit]]
+    WHERE chunk.id IN $chunk_ids
+      AND chunk.node_type = 'DocumentChunk'
+
+    RETURN DISTINCT
+        concept.id AS id,
+        concept.name AS name,
+        labels(concept) AS labels,
+        concept.node_type AS node_type
+    """
+
+    with get_driver().session(
+        database=NEO4J_DATABASE
+    ) as session:
+
+        records = session.run(
+            cypher,
+            chunk_ids=chunk_ids
+        )
+
+        return [dict(record) for record in records]
+
+
+# ============================================================
+# FOLLOW EXACT IDENTITY MAPPINGS
+# ============================================================
+
+def get_identity_mappings(concept_ids):
+
+    if not concept_ids:
+        return []
+
+    cypher = """
+    MATCH (old:MedicalGraphEntity)-[r:SAME_AS]-(new:OntologyConcept)
+
+    WHERE old.id IN $concept_ids
+
+    RETURN
+        old.id AS original_id,
+        old.name AS original_name,
+        new.id AS ontology_id,
+        new.name AS ontology_name,
+        properties(r) AS mapping_properties
+    """
+
+    with get_driver().session(
+        database=NEO4J_DATABASE
+    ) as session:
+
+        records = session.run(
+            cypher,
+            concept_ids=concept_ids
+        )
+
+        return [dict(record) for record in records]
+
+
+# ============================================================
+# RETRIEVE MEDICAL RELATIONSHIPS
+# ============================================================
+
+def get_medical_relationships(ontology_ids):
+
+    if not ontology_ids:
+        return []
+
+    cypher = """
+    MATCH (a:OntologyConcept)-[r:SEMANTIC_RELATION]-(b:OntologyConcept)
+
+    WHERE a.id IN $ontology_ids
+
+    RETURN DISTINCT
+        a.id AS source_id,
+        a.name AS source_name,
+        b.id AS target_id,
+        b.name AS target_name,
+        r.relation_type AS relation_type,
+        r.confidence AS confidence,
+        r.validation_status AS validation_status,
+        properties(r) AS relationship_properties
+    """
+
+    with get_driver().session(
+        database=NEO4J_DATABASE
+    ) as session:
+
+        records = session.run(
+            cypher,
+            ontology_ids=ontology_ids
+        )
+
+        return [dict(record) for record in records]
+
 
 # ============================================================
 # GET RELATED ENTITIES
@@ -102,104 +259,165 @@ def search_entities(query, limit=5):
 
 def get_related(node_id):
 
-    results = []
-    seen = set()
+    cypher = """
+    MATCH (n {id: $node_id})-[r]-(other)
 
-    for edge in edges:
+    WHERE other.id IS NOT NULL
 
-        relation = edge.get("relation", "RELATED_TO")
+    RETURN
+        other.id AS id,
+        coalesce(other.name, other.canonical_name) AS entity,
+        labels(other) AS labels,
+        type(r) AS relationship,
+        coalesce(r.relation_type, type(r)) AS relation_type,
+        properties(r) AS properties
+    """
 
-        if edge["source"] == node_id:
+    with get_driver().session(
+        database=NEO4J_DATABASE
+    ) as session:
 
-            target = id_to_node.get(edge["target"])
-
-            if target:
-
-                key = (target["id"], relation)
-
-                if key not in seen:
-
-                    seen.add(key)
-
-                    results.append({
-                        "relation": relation,
-                        "entity": target.get(
-                            "canonical_name",
-                            target.get("name")
-                        ),
-                        "type": target.get(
-                            "ontology_class",
-                            target.get("type")
-                        )
-                    })
-
-        elif edge["target"] == node_id:
-
-            source = id_to_node.get(edge["source"])
-
-            if source:
-
-                key = (source["id"], relation)
-
-                if key not in seen:
-
-                    seen.add(key)
-
-                    results.append({
-                        "relation": relation,
-                        "entity": source.get(
-                            "canonical_name",
-                            source.get("name")
-                        ),
-                        "type": source.get(
-                            "ontology_class",
-                            source.get("type")
-                        )
-                    })
-
-    results.sort(
-        key=lambda x: (
-            x["relation"],
-            x["entity"]
+        records = session.run(
+            cypher,
+            node_id=node_id
         )
-    )
 
-    return results
+        return [dict(record) for record in records]
 
 
 # ============================================================
-# INTERACTIVE MODE
+# COMPLETE GRAPH RETRIEVAL
+# ============================================================
+
+def graph_search(
+    query,
+    chunk_ids=None,
+    max_concepts=30
+):
+
+    """
+    Retrieve graph context using:
+
+    1. Concepts matching the user's question.
+    2. Concepts mentioned by retrieved FAISS chunks.
+    3. Exact SAME_AS identity mappings.
+    4. Medical relationship candidates.
+
+    Semantic relationships retain their validation status.
+    """
+
+    chunk_ids = chunk_ids or []
+
+    # A. Concepts matching the question.
+    matched_entities = search_entities(
+        query,
+        limit=max_concepts
+    )
+
+    # B. Concepts connected to retrieved document chunks.
+    mentioned_concepts = get_chunk_concepts(
+        chunk_ids
+    )
+
+    # C. Combine concept IDs.
+    all_concepts = {}
+
+    for concept in matched_entities + mentioned_concepts:
+
+        if concept.get("id"):
+            all_concepts[concept["id"]] = concept
+
+    concept_ids = list(all_concepts.keys())
+
+    # D. Exact identity mappings.
+    identity_mappings = get_identity_mappings(
+        concept_ids
+    )
+
+    ontology_ids = {
+        mapping["ontology_id"]
+        for mapping in identity_mappings
+        if mapping.get("ontology_id")
+    }
+
+    # Include ontology concepts directly matched by the question.
+    for entity in matched_entities:
+
+        if "OntologyConcept" in entity.get("labels", []):
+            ontology_ids.add(entity["id"])
+
+    # E. Retrieve connected medical relationships.
+    relationships = get_medical_relationships(
+        list(ontology_ids)
+    )
+
+    return {
+        "matched_entities": matched_entities,
+        "mentioned_concepts": mentioned_concepts,
+        "identity_mappings": identity_mappings,
+        "medical_relationships": relationships
+    }
+
+
+# ============================================================
+# BACKWARD-COMPATIBLE GRAPH CONTEXT FUNCTION
+# ============================================================
+
+def get_graph_context(query, chunk_ids=None):
+
+    return graph_search(
+        query,
+        chunk_ids=chunk_ids
+    )
+
+
+# ============================================================
+# TEST MODE
 # ============================================================
 
 if __name__ == "__main__":
 
-    print("\nMedical Knowledge Graph Search")
-    print("Type 'exit' to quit.")
+    try:
 
-    while True:
+        print("\nMedical Neo4j Graph Search")
+        print("Type 'exit' to quit.")
 
-        query = input("\nSearch: ").strip()
+        while True:
 
-        if query.lower() == "exit":
-            break
+            query = input("\nSearch: ").strip()
 
-        entity = find_entity(query)
+            if query.lower() == "exit":
+                break
 
-        if entity is None:
-            print("Entity not found.")
-            continue
+            result = graph_search(query)
 
-        print("\n" + "=" * 70)
-        print(f"Entity : {entity['canonical_name']}")
-        print(f"Type   : {entity['ontology_class']}")
-        print("=" * 70)
+            print("\nMATCHED ENTITIES")
 
-        related = get_related(entity["id"])
+            for entity in result["matched_entities"]:
+                print(
+                    entity["name"],
+                    entity["labels"]
+                )
 
-        for item in related:
-            print(
-                f"{item['relation']:20} → "
-                f"{item['entity']} ({item['type']})"
-            )
+            print("\nIDENTITY MAPPINGS")
 
-        print(f"\nTotal related entities: {len(related)}")
+            for mapping in result["identity_mappings"]:
+                print(
+                    mapping["original_name"],
+                    "->",
+                    mapping["ontology_name"]
+                )
+
+            print("\nMEDICAL RELATIONSHIPS")
+
+            for relation in result["medical_relationships"]:
+                print(
+                    relation["source_name"],
+                    relation["relation_type"],
+                    relation["target_name"],
+                    "| Status:",
+                    relation["validation_status"]
+                )
+
+    finally:
+        close_driver()

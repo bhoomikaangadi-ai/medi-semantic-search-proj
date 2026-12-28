@@ -15,7 +15,7 @@ from scispacy.file_cache import DATASET_CACHE
 BASE_DIR = Path(__file__).resolve().parent
 INPUT_FILE = BASE_DIR / "medical_chunks_source.json"
 OUTPUT_FILE = BASE_DIR / "medical_relations.json"
-
+ENTITY_AUDIT_FILE = BASE_DIR / "entity_validation_audit.json"
 MODEL_NAME = "en_core_sci_sm"
 
 EXCLUDED_PATHS = {
@@ -140,11 +140,11 @@ RELATION_PATTERNS = {
         r"\bcontributes to\b",
     ],
     "CAUSED_BY": [
-        r"\bcaused by\b",
-        r"\bresults from\b",
-        r"\bdue to\b",
-        r"\bresulting from\b",
-    ],
+    r"\bcaused by\b",
+    r"\bresults from\b",
+    r"\bdue to\b",
+    r"\bresulting from\b",
+],
     "HAS_SYMPTOM": [
         r"\bsymptoms?\s+include\b",
         r"\bpresents with\b",
@@ -510,6 +510,145 @@ def is_artifact_name(name):
 
     return False
 
+# ============================================================
+# ENTITY CANDIDATE VALIDATION
+# ============================================================
+
+RELATION_TRIGGER_NAMES = {
+    "transmitted",
+    "transmission",
+    "causes",
+    "cause",
+    "caused",
+    "associated",
+    "detected",
+    "diagnosed",
+    "confirmed",
+    "include",
+    "includes",
+    "indicates",
+    "indicated",
+    "measured",
+    "recommended",
+    "treated",
+}
+
+MODIFIER_SEMANTIC_TYPES = {
+    "T033",  # Finding; may also represent a genuine clinical sign
+}
+
+NON_ENTITY_DEPENDENCIES = {
+    "amod",
+    "advmod",
+    "det",
+    "aux",
+    "auxpass",
+    "case",
+    "cc",
+    "punct",
+}
+
+
+def validate_entity_candidate(mention):
+    """
+    Conservatively assess a linked UMLS mention.
+
+    This function preserves the original linked concept and
+    returns a decision with explicit reasons.
+
+    It does not establish clinical validity.
+    """
+
+    canonical_name = normalize_name(
+        mention.get("canonical_name")
+    )
+
+    mention_text = normalize_name(
+        mention.get("mention")
+    )
+
+    semantic_types = semantic_types_of(mention)
+
+    dependency = mention.get("dependency", "")
+    root_text = normalize_name(
+        mention.get("syntactic_root", mention_text)
+    )
+
+    reasons = []
+
+    # --------------------------------------------------------
+    # 1. Reject obvious relationship-trigger mentions
+    # --------------------------------------------------------
+
+    if (
+        mention_text in RELATION_TRIGGER_NAMES
+        or canonical_name in RELATION_TRIGGER_NAMES
+    ):
+        return {
+            "status": "REJECTED",
+            "reasons": ["RELATION_TRIGGER_NOT_ENTITY"],
+        }
+
+    # --------------------------------------------------------
+    # 2. Reject obvious artifact and modifier concepts
+    # --------------------------------------------------------
+
+    if is_artifact_name(canonical_name):
+        return {
+            "status": "REJECTED",
+            "reasons": ["ARTIFACT_OR_GENERIC_CONCEPT"],
+        }
+
+    if canonical_name in {
+        "cautionary warning",
+        "global stable disease",
+    }:
+        return {
+            "status": "REVIEW",
+            "reasons": ["POTENTIAL_CONTEXTUAL_LINKING_ERROR"],
+        }
+
+    # --------------------------------------------------------
+    # 3. Inspect grammatical role
+    # --------------------------------------------------------
+
+    if dependency in NON_ENTITY_DEPENDENCIES:
+        reasons.append("NON_HEAD_GRAMMATICAL_MODIFIER")
+
+    if root_text in RELATION_TRIGGER_NAMES:
+        return {
+            "status": "REJECTED",
+            "reasons": ["RELATION_TRIGGER_AS_SYNTACTIC_ROOT"],
+        }
+
+    # --------------------------------------------------------
+    # 4. Preserve semantically ambiguous findings
+    # --------------------------------------------------------
+
+    if semantic_types.intersection(MODIFIER_SEMANTIC_TYPES):
+        reasons.append("AMBIGUOUS_FINDING_SEMANTIC_TYPE")
+
+    # --------------------------------------------------------
+    # 5. Return a conservative decision
+    # --------------------------------------------------------
+
+    if reasons:
+        return {
+            "status": "REVIEW",
+            "reasons": reasons,
+        }
+
+    if not canonical_name or not mention.get("concept_id"):
+        return {
+            "status": "REJECTED",
+            "reasons": ["MISSING_LINKED_CONCEPT"],
+        }
+
+    return {
+        "status": "ACCEPTED",
+        "reasons": ["NO_OBVIOUS_EXTRACTION_ARTIFACT"],
+    }
+
 
 def looks_like_table_or_list(sentence_text):
     text = sentence_text.strip()
@@ -732,35 +871,313 @@ def find_relation(sentence_text, first_end, second_start):
         return None
 
     return {
-        "type": best["type"],
-        "evidence_phrase": best["phrase"],
-        "between_text": between,
-        "sentence_text": sentence_text,
-    }
+    "type": best["type"],
+    "evidence_phrase": best["phrase"],
+    "between_text": between,
+    "sentence_text": sentence_text,
+
+    # Character offsets of the relation phrase
+    # relative to the sentence text.
+    "relation_start": first_end + best["start"],
+    "relation_end": first_end + best["end"],
+}
 
 
-def correct_relation_direction(relation_type, phrase):
+
+def correct_relation_direction(
+    relation_type,
+    phrase,
+    sentence,
+    first,
+    second,
+    relation_match,
+):
     """
-    Return (normalized_relation_type, reverse_endpoints).
+    Normalize causal relations using grammatical roles.
 
-    CAUSES and CAUSED_BY are normalized to CAUSES. The endpoints
-    are reversed for passive/reverse causal constructions.
+    Returns:
+        (normalized_relation_type, reverse_endpoints)
+
+    Returns None when a causal direction cannot be established.
+    Non-causal relations retain their existing endpoint order.
     """
+
     normalized_phrase = " ".join(phrase.lower().split())
 
-    if relation_type == "CAUSED_BY":
-        return "CAUSES", True
+    if relation_type not in {"CAUSES", "CAUSED_BY"}:
+        return relation_type, False
 
-    if relation_type == "CAUSES" and normalized_phrase in {
+    first_index = first.get("syntactic_root_index")
+    second_index = second.get("syntactic_root_index")
+
+    if first_index is None or second_index is None:
+        return None
+
+    if not (
+        0 <= first_index < len(sentence)
+        and 0 <= second_index < len(sentence)
+    ):
+        return None
+
+    first_token = sentence[first_index]
+    second_token = sentence[second_index]
+
+    relation_start = relation_match.get("relation_start")
+    relation_end = relation_match.get("relation_end")
+
+    if relation_start is None or relation_end is None:
+        return None
+
+    absolute_start = sentence.start_char + relation_start
+    absolute_end = sentence.start_char + relation_end
+
+    relation_tokens = [
+        token
+        for token in sentence
+        if token.idx < absolute_end
+        and token.idx + len(token.text) > absolute_start
+    ]
+
+    # A causal relation must contain a verbal predicate.
+    predicates = [
+    token
+    for token in relation_tokens
+    if token.pos_ == "VERB"
+]
+
+# SciSpaCy may parse "results from" as a noun
+# even when it functions as the sentence predicate.
+    if not predicates and normalized_phrase == "results from":
+        predicates = [
+            token
+            for token in relation_tokens
+            if token.lower_ == "results"
+            and token.pos_ == "NOUN"
+            and token.dep_ == "ROOT"
+        ]
+
+    if not predicates:
+       return None
+
+    predicate = predicates[0]
+
+    def dependency_branch(token):
+        """
+        Return the dependency label of the first branch
+        connecting an entity root to the relation predicate.
+        """
+        current = token
+
+        while current.head.i != current.i:
+            if current.head.i == predicate.i:
+                return current.dep_
+
+            current = current.head
+
+        return None
+
+    first_branch = dependency_branch(first_token)
+    second_branch = dependency_branch(second_token)
+
+    if first_branch is None or second_branch is None:
+        return None
+
+    subject_dependencies = {
+        "nsubj",
+        "nsubjpass",
+        "csubj",
+        "csubjpass",
+    }
+
+    object_dependencies = {
+        "dobj",
+        "obj",
+        "attr",
+        "oprd",
+        "pobj",
+        "obl",
+        "nmod",
+        "agent",
+        "prep",
+    }
+
+    first_is_subject = first_branch in subject_dependencies
+    second_is_subject = second_branch in subject_dependencies
+
+    first_is_object = first_branch in object_dependencies
+    second_is_object = second_branch in object_dependencies
+
+    reverse_phrases = {
         "caused by",
         "results from",
-        "due to",
         "resulting from",
-    }:
+    }
+
+    if relation_type == "CAUSES":
+        reverse_phrases.add("due to")
+
+    if normalized_phrase in reverse_phrases:
+        # Standard passive/reverse causal construction.
+        if first_is_subject and second_is_object:
+            return "CAUSES", True
+
+        if second_is_subject and first_is_object:
+            return "CAUSES", False
+
+        # Nominal construction:
+        # "Cross reactivity results from memory B-cells."
+        if (
+            normalized_phrase == "results from"
+            and predicate.pos_ == "NOUN"
+        ):
+            if (
+                first_branch in {"compound", "nsubj"}
+                and second_branch in {"nmod", "obl"}
+            ):
+                return "CAUSES", True
+
+            if (
+                second_branch in {"compound", "nsubj"}
+                and first_branch in {"nmod", "obl"}
+            ):
+                return "CAUSES", False
+
+        return None
+
+    # Active causal construction:
+    # "DDT resistance predisposes to pyrethroid resistance."
+    if first_is_subject and second_is_object:
+        return "CAUSES", False
+
+    if second_is_subject and first_is_object:
         return "CAUSES", True
 
-    return relation_type, False
+    return None
 
+    # Active causal construction:
+    # grammatical subject causes grammatical object.
+    if first_is_subject and second_is_object:
+        return "CAUSES", False
+
+    if second_is_subject and first_is_object:
+        return "CAUSES", True
+
+    return None
+
+
+
+def relation_is_on_dependency_path(
+    sentence,
+    first,
+    second,
+    relation_match,
+):
+    """
+    Conservative syntactic check.
+
+    Returns True only when at least one token from the matched
+    relation phrase lies on the dependency path between the
+    two entity syntactic roots.
+    """
+
+    # Entity root token indices are sentence-relative.
+    first_index = first.get("syntactic_root_index")
+    second_index = second.get("syntactic_root_index")
+
+    if first_index is None or second_index is None:
+        return False
+
+    if not (
+        0 <= first_index < len(sentence)
+        and 0 <= second_index < len(sentence)
+    ):
+        return False
+
+    first_token = sentence[first_index]
+    second_token = sentence[second_index]
+
+    if first_token.i == second_token.i:
+        return False
+
+    # Relation phrase offsets are sentence-relative characters.
+    relation_start = relation_match.get("relation_start")
+    relation_end = relation_match.get("relation_end")
+
+    if relation_start is None or relation_end is None:
+        return False
+
+    absolute_start = sentence.start_char + relation_start
+    absolute_end = sentence.start_char + relation_end
+
+    # Find tokens overlapping the matched relation phrase.
+    relation_tokens = [
+        token
+        for token in sentence
+        if token.idx < absolute_end
+        and token.idx + len(token.text) > absolute_start
+    ]
+
+    if not relation_tokens:
+        return False
+
+    # Build the ancestor chain from each entity root.
+    def ancestor_chain(token):
+        chain = []
+
+        while True:
+            chain.append(token)
+
+            if token.head.i == token.i:
+                break
+
+            token = token.head
+
+        return chain
+
+    first_chain = ancestor_chain(first_token)
+    second_chain = ancestor_chain(second_token)
+
+    second_ancestor_indices = {
+        token.i for token in second_chain
+    }
+
+    # Find the lowest common ancestor of the two entity roots.
+    common_ancestor = next(
+        (
+            token
+            for token in first_chain
+            if token.i in second_ancestor_indices
+        ),
+        None,
+    )
+
+    if common_ancestor is None:
+        return False
+
+    # Construct the dependency path between the entity roots.
+    first_to_common = first_chain[
+        : first_chain.index(common_ancestor) + 1
+    ]
+
+    second_to_common = second_chain[
+        : second_chain.index(common_ancestor)
+    ]
+
+    dependency_path = (
+        first_to_common
+        + list(reversed(second_to_common))
+    )
+
+    dependency_path_indices = {
+        token.i for token in dependency_path
+    }
+
+    # At least one token from the relation phrase must be
+    # part of the dependency path connecting the entities.
+    return any(
+        token.i in dependency_path_indices
+        for token in relation_tokens
+    )
 
 # ============================================================
 # MAIN EXTRACTION
@@ -795,7 +1212,7 @@ def main():
     relations = []
     seen_relations = set()
     relation_counts = Counter()
-
+    entity_validation_audit = []
     stats = {
         "input_chunks": len(chunks),
         "excluded_chunks": 0,
@@ -808,11 +1225,17 @@ def main():
         "candidate_pairs_checked": 0,
         "too_distant_pairs_filtered": 0,
         "relation_phrase_not_found": 0,
+        "dependency_path_filtered": 0,
         "negated_candidates_filtered": 0,
         "artifact_candidates_filtered": 0,
         "invalid_entity_pairs_filtered": 0,
         "duplicate_candidates_filtered": 0,
         "relations_found": 0,
+        "relation_direction_filtered": 0,
+        "entity_candidates_accepted": 0,
+        "entity_candidates_review": 0,
+        "entity_candidates_rejected": 0,
+        "entity_validation_pairs_filtered": 0,
     }
 
     print("Extracting sentence-level relationship candidates...")
@@ -863,13 +1286,54 @@ def main():
                     stats["low_score_mentions_filtered"] += 1
                     continue
 
-                mentions.append({
+                # EXTRACT SYNTACTIC INFORMATION
+
+                syntactic_root = ent.root
+
+                mention = {
                     **linked,
                     "mention": ent.text.strip(),
                     "start_char": ent.start_char - sentence.start_char,
                     "end_char": ent.end_char - sentence.start_char,
+                    "syntactic_root": syntactic_root.lemma_.lower(),
+                    "syntactic_root_text": syntactic_root.text,
+                    "dependency": syntactic_root.dep_,
+                    "pos": syntactic_root.pos_,
+                    "syntactic_root_index": syntactic_root.i - sentence.start,
+                }
+
+                # VALIDATE ENTITY CANDIDATE
+
+                validation = validate_entity_candidate(mention)
+
+                mention["entity_validation"] = validation
+
+                if validation["status"] == "ACCEPTED":
+                    stats["entity_candidates_accepted"] += 1
+
+                elif validation["status"] == "REVIEW":
+                    stats["entity_candidates_review"] += 1
+
+                elif validation["status"] == "REJECTED":
+                    stats["entity_candidates_rejected"] += 1
+
+                # PRESERVE VALIDATION AUDIT
+
+                entity_validation_audit.append({
+                    "concept_id": linked["concept_id"],
+                    "canonical_name": linked["canonical_name"],
+                    "mention": ent.text.strip(),
+                    "syntactic_root": mention["syntactic_root"],
+                    "dependency": mention["dependency"],
+                    "pos": mention["pos"],
+                    "validation_status": validation["status"],
+                    "validation_reasons": validation["reasons"],
+                    "linking_score": linked["score"],
+                    "chunk_id": chunk_id,
+                    "sentence_index": sentence_index,
                 })
 
+                mentions.append(mention)
             mentions.sort(key=lambda item: item["start_char"])
 
             if len(mentions) > MAX_LINKED_MENTIONS_PER_SENTENCE:
@@ -878,10 +1342,20 @@ def main():
 
             # Only adjacent linked mentions are considered.
             for index in range(len(mentions) - 1):
+                
                 first = mentions[index]
                 second = mentions[index + 1]
 
+                # FILTER REJECTED ENTITY CANDIDATES
+                if (
+                    first["entity_validation"]["status"] == "REJECTED"
+                    or second["entity_validation"]["status"] == "REJECTED"
+                ):
+                    stats["entity_validation_pairs_filtered"] += 1
+                    continue
+
                 stats["candidate_pairs_checked"] += 1
+
 
                 between_length = second["start_char"] - first["end_char"]
 
@@ -901,7 +1375,16 @@ def main():
                 if relation_match is None:
                     stats["relation_phrase_not_found"] += 1
                     continue
+                # VALIDATE RELATION USING THE DEPENDENCY PARSE
 
+                if not relation_is_on_dependency_path(
+                    sentence,
+                    first,
+                    second,
+                    relation_match,
+                ):
+                    stats["dependency_path_filtered"] += 1
+                    continue
                 relation_type = relation_match["type"]
                 phrase = relation_match["evidence_phrase"]
 
@@ -916,13 +1399,23 @@ def main():
                 source = first
                 target = second
 
-                relation_type, reverse_direction = correct_relation_direction(
-                    relation_type,
-                    phrase,
+                direction_result = correct_relation_direction(
+                   relation_type,
+                   phrase,
+                   sentence,
+                   first,
+                   second,
+                   relation_match,
                 )
 
+                if direction_result is None:
+                   stats["relation_direction_filtered"] += 1
+                   continue
+
+                relation_type, reverse_direction = direction_result
+
                 if reverse_direction:
-                    source, target = target, source
+                   source, target = target, source
 
                 if should_filter_entity_pair(
                     relation_type,
@@ -962,12 +1455,21 @@ def main():
                     "sentence_index": sentence_index,
                     "source_linking_score": source["score"],
                     "target_linking_score": target["score"],
+                    "source_entity_validation": source["entity_validation"],
+                    "target_entity_validation": target["entity_validation"],
+
+                    "source_syntactic_root": source["syntactic_root"],
+                    "target_syntactic_root": target["syntactic_root"],
+
+                    "source_dependency": source["dependency"],
+                    "target_dependency": target["dependency"],
                     "candidate_status": "requires_medical_validation",
                     "relation_confidence": None,
                 })
 
                 relation_counts[relation_type] += 1
 
+    
     stats["relations_found"] = len(relations)
 
     output = {
@@ -980,12 +1482,17 @@ def main():
             "max_relation_to_endpoint_chars": (
                 MAX_RELATION_TO_ENDPOINT_CHARS
             ),
+            "entity_validation_enabled": True,
+            "entity_validation_audit_file": ENTITY_AUDIT_FILE.name,
             "relation_patterns": RELATION_PATTERNS,
             "note": (
                 "Rule-based relation candidates with sentence-level "
                 "evidence. Linking scores measure entity-linking strength, "
                 "not relationship correctness. Filters are heuristic. "
-                "Validate candidates before using them as medical facts."
+                "Entity candidates are classified as ACCEPTED, REVIEW, "
+                "or REJECTED using heuristic validation. These decisions "
+                "are not clinical validation. Validate candidates before "
+                "using them as medical facts."
             ),
         },
         "statistics": stats,
@@ -993,8 +1500,41 @@ def main():
         "relations": relations,
     }
 
+    # WRITE RELATION EXTRACTION OUTPUT
     with OUTPUT_FILE.open("w", encoding="utf-8") as file:
         json.dump(output, file, indent=2, ensure_ascii=False)
+
+    # WRITE ENTITY VALIDATION AUDIT
+    entity_audit_output = {
+        "metadata": {
+            "input_file": INPUT_FILE.name,
+            "model": MODEL_NAME,
+            "min_linking_score": MIN_LINKING_SCORE,
+            "note": (
+                "Entity validation is heuristic. ACCEPTED means "
+                "no obvious extraction artifact was detected; "
+                "REVIEW means the candidate needs further checking; "
+                "REJECTED means it was excluded from relationship "
+                "candidate generation. These statuses do not establish "
+                "clinical validity."
+            ),
+        },
+        "statistics": {
+            "accepted": stats["entity_candidates_accepted"],
+            "review": stats["entity_candidates_review"],
+            "rejected": stats["entity_candidates_rejected"],
+            "audit_records": len(entity_validation_audit),
+        },
+        "entities": entity_validation_audit,
+    }
+
+    with ENTITY_AUDIT_FILE.open("w", encoding="utf-8") as file:
+        json.dump(
+            entity_audit_output,
+            file,
+            indent=2,
+            ensure_ascii=False,
+        )
 
     print("\nExtraction completed.")
     print(f"Relations found: {stats['relations_found']}")
@@ -1008,7 +1548,8 @@ def main():
     for key, value in stats.items():
         print(f"  {key}: {value}")
 
-    print(f"\nOutput saved to: {OUTPUT_FILE}")
+    print(f"\nRelations saved to: {OUTPUT_FILE}")
+    print(f"Entity audit saved to: {ENTITY_AUDIT_FILE}")
 
 
 if __name__ == "__main__":

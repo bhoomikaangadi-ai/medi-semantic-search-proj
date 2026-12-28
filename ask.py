@@ -1,269 +1,502 @@
-import os
-os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
-os.environ["OMP_NUM_THREADS"] = "1"
 
+import os
 import json
-import faiss
-import torch
 import ollama
-from transformers import AutoTokenizer, AutoModel
+
+from neo4j_medical_retriever import Neo4jMedicalRetriever
+
 
 # ==========================================================
 # CONFIGURATION
 # ==========================================================
 
-MODEL_NAME = "dmis-lab/biobert-base-cased-v1.2"
 OLLAMA_MODEL = "qwen2.5:7b"
 
-# ==========================================================
-# LOAD MODELS
-# ==========================================================
+RETRIEVAL_LIMIT = 10
+MAX_CONTEXT_CHUNKS = 8
+MAX_CHARS_PER_CHUNK = 5000
 
-print("Loading BioBERT...")
-
-tokenizer = AutoTokenizer.from_pretrained(MODEL_NAME)
-model = AutoModel.from_pretrained(MODEL_NAME)
-model.eval()
-
-print("Loading FAISS...")
-
-index = faiss.read_index("medical_faiss.index")
-
-with open("medical_chunks_source.json", encoding="utf-8") as f:
-    chunks = json.load(f)
-
-with open("medical_graph.json", encoding="utf-8") as f:
-    graph = json.load(f)
-
-print("System Ready!")
 
 # ==========================================================
-# EMBEDDING
-# ==========================================================
-
-def embed(text):
-
-    inputs = tokenizer(
-        text,
-        return_tensors="pt",
-        truncation=True,
-        padding=True,
-        max_length=512,
-    )
-
-    with torch.no_grad():
-        output = model(**inputs)
-
-    return output.last_hidden_state.mean(dim=1).numpy().astype("float32")
-
-# ==========================================================
-# KNOWLEDGE GRAPH LOOKUP
-# ==========================================================
-
-def get_related_concepts(chunk_id):
-
-    chunk_name = f"chunk_{chunk_id}"
-
-    concept_ids = [
-        rel["target"]
-        for rel in graph["relationships"]
-        if rel["source"] == chunk_name
-    ]
-
-    names = []
-
-    for node in graph["nodes"]:
-        if node["id"] in concept_ids:
-            names.append(node["name"])
-
-    return list(dict.fromkeys(names))
-
-# ==========================================================
-# HYBRID RERANKING
-# ==========================================================
-
-def rerank_results(query, indices, distances):
-
-    query_words = set(query.lower().split())
-
-    ranked = []
-
-    for idx, distance in zip(indices[0], distances[0]):
-
-        chunk = chunks[idx]
-
-        keyword_score = sum(word in chunk["text"].lower()
-                            for word in query_words)
-
-        ontology_score = sum(
-            word in " ".join(get_related_concepts(chunk["chunk_id"])).lower()
-            for word in query_words
-        )
-
-        faiss_score = 1 / (1 + float(distance))
-
-        final = (
-            faiss_score * 0.60
-            + keyword_score * 0.30
-            + ontology_score * 0.10
-        )
-
-        ranked.append((final, idx))
-
-    ranked.sort(reverse=True)
-
-    return ranked[:3]
-
-# ==========================================================
-# DISPLAY
+# DISPLAY HELPERS
 # ==========================================================
 
 def line():
     print("=" * 90)
 
+
 def section(title):
     print(f"\n{title}")
     print("-" * 90)
 
+
+def safe_list(value):
+    return value if isinstance(value, list) else []
+
+
 # ==========================================================
-# SEARCH LOOP
+# FORMAT RETRIEVED EVIDENCE
 # ==========================================================
 
-while True:
+def prepare_evidence(results):
 
-    query = input("\n🔍 Search Medical Information (type 'exit' to quit): ")
+    documents = results.get("document_evidence") or []
 
-    if query.lower() == "exit":
-        print("\nThank you for using Medical Graph RAG.")
-        break
+    # Use the ranked document evidence as the primary source.
+    selected = documents[:MAX_CONTEXT_CHUNKS]
 
-    print("\nSearching WHO medical knowledge...")
+    evidence_blocks = []
+    citations = []
 
-    q = embed(query)
+    for index, item in enumerate(selected, start=1):
 
-    distances, indices = index.search(q, 20)
+        text = str(item.get("text") or "").strip()
 
-    ranked = rerank_results(query, indices, distances)
+        if not text:
+            continue
 
-    evidence = []
-    concepts = set()
+        document = item.get("document") or "Unknown document"
+        source = item.get("source") or "Unknown source"
+        chunk_id = item.get("chunk_id") or item.get("chunk_name") or "Unknown"
+        relevance = item.get("relevance_score", "N/A")
 
-    for score, idx in ranked:
+        citation_id = f"S{len(citations) + 1}"
 
-        c = chunks[idx]
+        citation = {
+            "citation_id": citation_id,
+            "document": document,
+            "source": source,
+            "chunk_id": chunk_id,
+            "document_path": item.get("document_path"),
+            "relevance_score": relevance,
+        }
 
-        evidence.append(
-            f"[WHO | {c['document']} | Chunk {c['chunk_id']}]\n{c['text']}"
+        citations.append(citation)
+
+        evidence_blocks.append(
+            f"""
+[{citation_id}]
+Document: {document}
+Source: {source}
+Chunk ID: {chunk_id}
+Relevance: {relevance}
+
+Medical Evidence:
+{text[:MAX_CHARS_PER_CHUNK]}
+"""
         )
 
-        concepts.update(get_related_concepts(c["chunk_id"]))
+    return evidence_blocks, citations
 
-    prompt = f"""
-You are an AI Medical Graph RAG Assistant.
 
-Answer ONLY using the retrieved WHO medical evidence.
+# ==========================================================
+# FORMAT KNOWLEDGE GRAPH INFORMATION
+# ==========================================================
 
-Format:
-1. One-sentence direct answer.
-2. 3-6 bullet points.
-3. One-line conclusion.
+def prepare_graph_context(results):
 
-Question:
+    graph_sections = {}
+
+    categories = [
+        "medical_entities",
+        "related_conditions",
+        "related_symptoms",
+        "medication_evidence",
+        "treatment_evidence",
+        "laboratory_evidence",
+        "diagnosis_evidence",
+        "prevention_evidence",
+        "ontology_evidence",
+    ]
+
+    for category in categories:
+
+        items = results.get(category) or []
+
+        if items:
+            graph_sections[category] = items
+
+    return json.dumps(
+        graph_sections,
+        indent=2,
+        ensure_ascii=False,
+        default=str
+    )
+
+
+# ==========================================================
+# BUILD MEDICAL RAG PROMPT
+# ==========================================================
+
+def build_prompt(query, evidence_blocks, graph_context, citations):
+
+    evidence_text = "\n".join(evidence_blocks)
+
+    citation_rules = "\n".join(
+        f"[{c['citation_id']}] = {c['document']}, "
+        f"Chunk {c['chunk_id']}"
+        for c in citations
+    )
+
+    return f"""
+You are a Medical Graph RAG Assistant.
+
+Your task is to answer the user's medical question using
+the retrieved medical evidence and knowledge graph context.
+
+STRICT EVIDENCE RULES:
+
+1. Use the retrieved document evidence as the primary
+   authority for factual medical claims.
+
+2. Use graph information to provide relevant medical
+   relationships and context.
+
+3. Do not invent clinical facts, diagnostic criteria,
+   medication doses, treatment protocols, or statistics.
+
+4. If the retrieved evidence does not contain enough
+   information, clearly state that the evidence is
+   insufficient.
+
+5. Distinguish between information explicitly stated
+   in documents and relationships retrieved from the graph.
+
+6. Do not treat an unvalidated graph relationship as
+   clinically confirmed evidence.
+
+7. Cite factual medical statements using the source IDs
+   provided, for example [S1] or [S2].
+
+8. Never invent citation IDs.
+
+9. Do not claim that a source supports information that
+   does not appear in its retrieved text.
+
+ANSWER FORMAT:
+
+1. Direct Answer
+   Give a concise answer to the question.
+
+2. Detailed Medical Explanation
+   Use clear headings and bullet points where appropriate.
+
+3. Relevant Medical Graph Concepts
+   Include only concepts relevant to the question.
+
+4. Evidence Limitations
+   Mention important information not established by
+   the retrieved evidence.
+
+5. Conclusion
+   Provide a short summary.
+
+USER QUESTION:
 {query}
 
-Retrieved Evidence:
-{chr(10).join(evidence)}
+RETRIEVED DOCUMENT EVIDENCE:
+{evidence_text}
 
-Related Concepts:
-{", ".join(sorted(concepts))}
+KNOWLEDGE GRAPH CONTEXT:
+{graph_context}
+
+AVAILABLE SOURCE REFERENCES:
+{citation_rules}
+
+Generate an evidence-grounded answer.
 """
+
+
+# ==========================================================
+# GENERATE ANSWER USING OLLAMA
+# ==========================================================
+
+def generate_answer(prompt):
 
     response = ollama.chat(
         model=OLLAMA_MODEL,
         messages=[
             {
+                "role": "system",
+                "content": (
+                    "You are an evidence-grounded medical "
+                    "information assistant. Never fabricate "
+                    "medical evidence or citations."
+                ),
+            },
+            {
                 "role": "user",
                 "content": prompt,
-            }
+            },
         ],
+        options={
+            "temperature": 0.1,
+        },
     )
 
-    # ======================================================
-    # OUTPUT
-    # ======================================================
+    return response["message"]["content"]
 
-    print()
-    line()
-    print("🩺 MEDICAL GRAPH RAG SEARCH")
-    line()
 
-    print(f"\nQuery: {query}")
+# ==========================================================
+# DISPLAY SOURCES
+# ==========================================================
 
-    # ------------------------------------------------------
-    section("AI Overview")
+def display_sources(citations):
 
-    print(response["message"]["content"])
+    section("Retrieved Medical Sources")
 
-    # ------------------------------------------------------
-    section("Top Relevant Documents")
+    if not citations:
+        print("No document sources were retrieved.")
+        return
 
-    for rank, (score, idx) in enumerate(ranked, start=1):
+    for citation in citations:
 
-        c = chunks[idx]
+        print(
+            f"[{citation['citation_id']}] "
+            f"{citation['document']}"
+        )
 
-        print(f"[{rank}] WHO Medical Evidence")
-        print(f"Document   : {c['document']}")
-        print(f"Source     : {c['source']}")
-        print(f"Chunk ID   : {c['chunk_id']}")
-        print(f"Relevance  : {score:.3f}")
+        print(f"    Source: {citation['source']}")
+        print(f"    Chunk: {citation['chunk_id']}")
+        print(f"    Relevance: {citation['relevance_score']}")
+
+        if citation.get("document_path"):
+            print(
+                f"    Document Path: "
+                f"{citation['document_path']}"
+            )
+
         print()
 
-    # ------------------------------------------------------
-    section("Knowledge Graph Concepts")
 
-    if concepts:
-        print(", ".join(sorted(concepts)[:25]))
-    else:
-        print("No linked concepts found.")
+# ==========================================================
+# DISPLAY GRAPH CONCEPTS
+# ==========================================================
 
-    # ------------------------------------------------------
-    section("Related Images")
+def display_graph(results):
 
-    print("Future Feature")
-    print("• WHO medical illustrations")
-    print("• Disease lifecycle diagrams")
-    print("• Vector identification images")
-    print("• Symptom reference images")
+    section("Knowledge Graph Information")
 
-    # ------------------------------------------------------
-    section("Related Videos")
+    categories = [
+        "medical_entities",
+        "related_conditions",
+        "related_symptoms",
+        "medication_evidence",
+        "treatment_evidence",
+        "laboratory_evidence",
+        "diagnosis_evidence",
+        "prevention_evidence",
+        "ontology_evidence",
+    ]
 
-    print("Future Feature")
-    print("• WHO educational videos")
-    print("• Disease awareness videos")
-    print("• Prevention tutorials")
+    total = 0
 
-    # ------------------------------------------------------
-    section("PubMed Research")
+    for category in categories:
 
-    print("Future Feature")
-    print("• Latest PubMed research papers")
-    print("• Clinical studies")
-    print("• DOI and abstracts")
+        items = results.get(category) or []
 
-    # ------------------------------------------------------
-    section("Kaggle Datasets")
+        if not items:
+            continue
 
-    print("Future Feature")
-    print("• Medical datasets")
-    print("• Disease prediction datasets")
-    print("• Research datasets")
+        print(f"\n{category.replace('_', ' ').title()}:")
 
-    # ------------------------------------------------------
-    section("Search Summary")
+        for item in items[:5]:
 
-    print(f"Candidates searched : 20")
-    print(f"Results shown       : {len(ranked)}")
-    print(f"Knowledge concepts  : {len(concepts)}")
+            if isinstance(item, dict):
 
-    line()
+                name = (
+                    item.get("name")
+                    or item.get("canonical_name")
+                    or item.get("concept_name")
+                    or item.get("entity_name")
+                    or item.get("cui")
+                    or json.dumps(
+                        item,
+                        ensure_ascii=False,
+                        default=str
+                    )
+                )
+
+                print(f"  - {name}")
+
+            else:
+                print(f"  - {item}")
+
+            total += 1
+
+    print(f"\nTotal graph records displayed: {total}")
+
+
+# ==========================================================
+# MAIN APPLICATION
+# ==========================================================
+
+def main():
+
+    retriever = None
+
+    try:
+
+        print("\n" + "=" * 90)
+        print("MEDICAL GRAPH RAG ASSISTANT")
+        print("=" * 90)
+
+        print("\nConnecting to Neo4j...")
+
+        retriever = Neo4jMedicalRetriever()
+
+        print("\nChecking Ollama model...")
+
+        ollama.show(OLLAMA_MODEL)
+
+        print(f"Model available: {OLLAMA_MODEL}")
+
+        print("\nSystem Ready!")
+
+        while True:
+
+            query = input(
+                "\nMedical Question (type 'exit' to quit): "
+            ).strip()
+
+            if query.lower() in {"exit", "quit"}:
+                print("\nThank you for using Medical Graph RAG.")
+                break
+
+            if not query:
+                print("Please enter a medical question.")
+                continue
+
+            try:
+
+                # ------------------------------------------
+                # 1. NEO4J RETRIEVAL
+                # ------------------------------------------
+
+                print("\nRetrieving medical graph evidence...")
+
+                results = retriever.retrieve_medical_context(
+                    query,
+                    limit=RETRIEVAL_LIMIT
+                )
+
+                # ------------------------------------------
+                # 2. PREPARE EVIDENCE
+                # ------------------------------------------
+
+                evidence_blocks, citations = prepare_evidence(
+                    results
+                )
+
+                graph_context = prepare_graph_context(
+                    results
+                )
+
+                # ------------------------------------------
+                # 3. CHECK EVIDENCE
+                # ------------------------------------------
+
+                if not evidence_blocks:
+
+                    print(
+                        "\nNo usable document evidence was "
+                        "retrieved for this question."
+                    )
+
+                    print(
+                        "A reliable evidence-grounded answer "
+                        "cannot be generated."
+                    )
+
+                    display_graph(results)
+                    continue
+
+                prompt = build_prompt(
+                    query,
+                    evidence_blocks,
+                    graph_context,
+                    citations
+                )
+
+                # ------------------------------------------
+                # 4. OLLAMA GENERATION
+                # ------------------------------------------
+
+                print("\nGenerating medical answer with Ollama...")
+
+                answer = generate_answer(prompt)
+
+                # ------------------------------------------
+                # 5. DISPLAY ANSWER
+                # ------------------------------------------
+
+                print("\n")
+                line()
+
+                print("MEDICAL GRAPH RAG ANSWER")
+
+                line()
+
+                print(f"\nQuestion: {query}")
+
+                section("AI Medical Overview")
+
+                print(answer)
+
+                # ------------------------------------------
+                # 6. DISPLAY SOURCES
+                # ------------------------------------------
+
+                display_sources(citations)
+
+                # ------------------------------------------
+                # 7. DISPLAY GRAPH
+                # ------------------------------------------
+
+                display_graph(results)
+
+                # ------------------------------------------
+                # 8. SUMMARY
+                # ------------------------------------------
+
+                section("Search Summary")
+
+                print(
+                    f"Document evidence: "
+                    f"{len(results.get('document_evidence') or [])}"
+                )
+
+                print(
+                    f"Sources used: {len(citations)}"
+                )
+
+                print(
+                    f"Query intents: "
+                    f"{results.get('query_intents', [])}"
+                )
+
+                line()
+
+            except Exception as error:
+
+                print("\nError processing question:")
+                print(f"{type(error).__name__}: {error}")
+
+    except Exception as error:
+
+        print("\nApplication initialization failed:")
+        print(f"{type(error).__name__}: {error}")
+
+    finally:
+
+        if retriever is not None:
+            retriever.close()
+            print("\nNeo4j connection closed.")
+
+
+# ==========================================================
+# ENTRY POINT
+# ==========================================================
+
+if __name__ == "__main__":
+    main()

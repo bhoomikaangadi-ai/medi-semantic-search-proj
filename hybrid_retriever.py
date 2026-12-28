@@ -1,257 +1,206 @@
-import json
-import faiss
-import numpy as np
+"""Read-only, dynamic Neo4j medical graph retrieval."""
+import os
+import re
+from neo4j import GraphDatabase
 
-from sentence_transformers import SentenceTransformer
+NEO4J_URI = os.getenv("NEO4J_URI", "bolt://127.0.0.1:7687")
+NEO4J_USERNAME = os.getenv("NEO4J_USERNAME", os.getenv("NEO4J_USER", "neo4j"))
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD")
+NEO4J_DATABASE = os.getenv("NEO4J_DATABASE", "neo4j")
+_driver = None
 
-from graph_retriever import find_entity, get_related
-print("Loading FAISS...")
+# Generic language stopwords only; no medical terms or symptoms are hardcoded.
+_STOP = set("""
+a an and are as at be been being by can could describe do does for from
+give has have how i in is it list me of on or please show tell that the
+their them there these this those to was what when where which who why
+with would your
+""".split())
 
-index = faiss.read_index("medical_faiss.index")
 
-embeddings = np.load("medical_embeddings.npy")
+def get_driver():
+    global _driver
+    if _driver is None:
+        if not NEO4J_PASSWORD:
+            raise RuntimeError(
+                "NEO4J_PASSWORD is not set. Set it in this PowerShell session."
+            )
+        _driver = GraphDatabase.driver(
+            NEO4J_URI, auth=(NEO4J_USERNAME, NEO4J_PASSWORD)
+        )
+        _driver.verify_connectivity()
+        print("Connected to Neo4j successfully.")
+    return _driver
 
-with open("medical_chunks_source.json", "r", encoding="utf-8") as f:
-    chunks = json.load(f)
 
-print(f"Chunks: {len(chunks)}")
+def close_driver():
+    global _driver
+    if _driver is not None:
+        _driver.close()
+        _driver = None
 
-model = SentenceTransformer("pritamdeka/S-BioBert-snli-multinli-stsb")
-def semantic_search(query, top_k=3):
 
-    query_vector = model.encode([query])
+def _read(cypher, **params):
+    with get_driver().session(database=NEO4J_DATABASE) as session:
+        return [r.data() for r in session.run(cypher, **params)]
 
-    distances, indices = index.search(
-        np.array(query_vector).astype("float32"),
-        top_k
-    )
 
-    results = []
+def extract_query_terms(query):
+    words = re.findall(r"[a-zA-Z0-9][a-zA-Z0-9_-]*", query.lower())
+    return list(dict.fromkeys(
+        w for w in words if len(w) >= 3 and w not in _STOP
+    ))
 
-    for score, idx in zip(distances[0], indices[0]):
 
-        results.append({
-            "score": float(score),
-            "chunk": chunks[idx]
-        })
+def search_entities(query, limit=20):
+    terms = extract_query_terms(query)
+    if not terms:
+        return []
+    return _read("""
+        MATCH (n)
+        WHERE (n:MedicalGraphEntity OR n:OntologyConcept)
+          AND coalesce(n.node_type, '') <> 'DocumentChunk'
+          AND any(term IN $terms WHERE
+              toLower(coalesce(n.name, n.canonical_name, '')) CONTAINS term)
+        WITH n, size([term IN $terms WHERE
+              toLower(coalesce(n.name, n.canonical_name, '')) CONTAINS term])
+              AS matched_terms
+        RETURN n.id AS id,
+               coalesce(n.name, n.canonical_name, '') AS name,
+               labels(n) AS labels,
+               coalesce(n.ontology_class, n.node_type, 'Unknown') AS concept_type,
+               matched_terms
+        ORDER BY matched_terms DESC, size(name) ASC
+        LIMIT $limit
+    """, terms=terms, limit=max(1, int(limit)))
 
-    return results
-def graph_search(query):
 
-    entity = find_entity(query)
-
-    if entity is None:
+def find_entity(query):
+    rows = search_entities(query, limit=20)
+    if not rows:
         return None
+    q = query.strip().lower()
+    return next((x for x in rows if x["name"].lower() == q), rows[0])
 
-    return {
-        "entity": entity,
-        "related": get_related(entity["id"])
+
+def get_chunk_concepts(chunk_ids):
+    if not chunk_ids:
+        return []
+    return _read("""
+        MATCH (chunk:MedicalGraphEntity)-[:MENTIONS]->(concept:MedicalGraphEntity)
+        WHERE chunk.id IN $chunk_ids AND chunk.node_type = 'DocumentChunk'
+        RETURN DISTINCT concept.id AS id,
+               coalesce(concept.name, concept.canonical_name, '') AS name,
+               labels(concept) AS labels,
+               concept.node_type AS node_type
+    """, chunk_ids=list(dict.fromkeys(chunk_ids)))
+
+def get_medical_relationships(ontology_ids, limit=50):
+    if not ontology_ids:
+        return []
+    return _read("""
+        MATCH (a:OntologyConcept)-[r:SEMANTIC_RELATION]-(b:OntologyConcept)
+        WHERE a.id IN $ontology_ids
+        RETURN DISTINCT a.id AS source_id,
+               coalesce(a.name, a.canonical_name, '') AS source_name,
+               b.id AS target_id,
+               coalesce(b.name, b.canonical_name, '') AS target_name,
+               coalesce(r.relation_type, type(r)) AS relation_type,
+               r.confidence AS confidence,
+               r.validation_status AS validation_status,
+               properties(r) AS relationship_properties
+        LIMIT $limit
+    """, ontology_ids=list(dict.fromkeys(ontology_ids)), limit=max(1, int(limit)))
+
+
+def get_related(node_id):
+    return _read("""
+        MATCH (n {id: $node_id})-[r]-(other)
+        WHERE other.id IS NOT NULL
+        RETURN DISTINCT other.id AS id,
+               coalesce(other.name, other.canonical_name, '') AS entity,
+               labels(other) AS labels,
+               type(r) AS relationship,
+               coalesce(r.relation_type, type(r)) AS relation_type,
+               r.validation_status AS validation_status,
+               properties(r) AS properties
+    """, node_id=node_id)
+
+
+def graph_search(query, chunk_ids=None, max_concepts=30,
+                 evidence_limit=25, relationship_limit=50):
+    """Question concepts + FAISS chunk concepts -> SAME_AS -> evidence + relations."""
+    chunk_ids = chunk_ids or []
+    matched = search_entities(query, limit=max_concepts)
+    from_chunks = get_chunk_concepts(chunk_ids)
+
+    by_id = {}
+    for concept in matched + from_chunks:
+        if concept.get("id"):
+            by_id[concept["id"]] = concept
+    concept_ids = list(by_id)
+
+    mappings = get_identity_mappings(concept_ids)
+    ontology_ids = {
+        x["id"] for x in matched
+        if x.get("id") and "OntologyConcept" in x.get("labels", [])
     }
-def hybrid_search(query):
-
-    semantic = semantic_search(query)
-
-    graph = graph_search(query)
-
-    return {
-        "query": query,
-        "semantic_results": semantic,
-        "graph_results": graph
-    }
-while True:
-
-    print("\nAsk a medical question (exit to quit):")
-
-    query = input("> ")
-
-    if query.lower() == "exit":
-        break
-
-    result = hybrid_search(query)
-
-    print("\n" + "="*70)
-    print("SEMANTIC SEARCH")
-    print("="*70)
-
-    for i, item in enumerate(result["semantic_results"], 1):
-
-        print(f"\nResult {i}")
-        print(f"Score: {item['score']:.3f}")
-        print(item["chunk"]["text"][:350])
-
-    print("\n" + "="*70)
-    print("KNOWLEDGE GRAPH")
-    print("="*70)
-
-    if result["graph_results"] is None:
-
-        print("No graph entity found.")
-# ============================================================
-# HYBRID RETRIEVER
-# ============================================================
-
-import json
-import faiss
-import numpy as np
-
-from sentence_transformers import SentenceTransformer
-
-from graph_retriever import find_entity, get_related
-
-print("=" * 70)
-print("LOADING HYBRID RETRIEVER")
-print("=" * 70)
-
-# ------------------------------------------------------------
-# Load FAISS
-# ------------------------------------------------------------
-
-index = faiss.read_index("medical_faiss.index")
-
-embeddings = np.load("medical_embeddings.npy")
-
-with open("medical_chunks_source.json", "r", encoding="utf-8") as f:
-    chunks = json.load(f)
-
-print(f"Chunks: {len(chunks)}")
-
-# ------------------------------------------------------------
-# Load BioBERT model
-# ------------------------------------------------------------
-
-print("Loading BioBERT embeddings model...")
-
-model = SentenceTransformer(
-    "pritamdeka/S-BioBert-snli-multinli-stsb"
-)
-
-print("Model loaded.")
-
-
-# ============================================================
-# FAISS SEARCH
-# ============================================================
-
-def semantic_search(query, top_k=3):
-
-    vector = model.encode([query])
-
-    distances, indices = index.search(
-        np.array(vector).astype("float32"),
-        top_k
+    ontology_ids.update(
+        x["ontology_id"] for x in mappings if x.get("ontology_id")
     )
 
-    results = []
+    # Include original concept IDs represented by mappings, too.
+    evidence_ids = concept_ids + [
+        x["original_id"] for x in mappings if x.get("original_id")
+    ]
+    evidence = get_evidence_chunks(evidence_ids, limit=evidence_limit)
 
-    for score, idx in zip(distances[0], indices[0]):
+    # De-duplicate chunks while retaining their provenance.
+    evidence_by_id = {}
+    for item in evidence:
+        if item.get("chunk_id"):
+            evidence_by_id[item["chunk_id"]] = item
 
-        results.append({
-            "score": float(score),
-            "chunk": chunks[idx]
-        })
-
-    return results
-
-
-# ============================================================
-# GRAPH SEARCH
-# ============================================================
-
-def graph_search(query):
-
-    query = query.lower()
-
-    # Try whole query
-    entity = find_entity(query)
-
-    if entity:
-        return entity, get_related(entity["id"])
-
-    # Try individual words
-    for word in query.split():
-
-        entity = find_entity(word)
-
-        if entity:
-            return entity, get_related(entity["id"])
-
-    return None, []
-
-
-# ============================================================
-# HYBRID SEARCH
-# ============================================================
-
-def hybrid_search(query):
-
-    semantic = semantic_search(query)
-
-    entity, graph = graph_search(query)
-
+    relationships = get_medical_relationships(
+        list(ontology_ids), limit=relationship_limit
+    )
     return {
-        "semantic": semantic,
-        "entity": entity,
-        "graph": graph
+        "matched_entities": matched,
+        "mentioned_concepts": from_chunks,
+        "identity_mappings": mappings,
+        "evidence_chunks": list(evidence_by_id.values()),
+        "medical_relationships": relationships,
     }
 
 
-# ============================================================
-# INTERACTIVE MODE
-# ============================================================
+def get_graph_context(query, chunk_ids=None):
+    return graph_search(query, chunk_ids=chunk_ids)
+
 
 if __name__ == "__main__":
-
-    print("\nHybrid Medical Search")
-    print("Type 'exit' to quit.")
-
-    while True:
-
-        query = input("\nAsk: ").strip()
-
-        if query.lower() == "exit":
-            break
-
-        result = hybrid_search(query)
-
-        print("\n" + "=" * 70)
-        print("SEMANTIC SEARCH")
-        print("=" * 70)
-
-        for i, item in enumerate(result["semantic"], 1):
-
-            print(f"\nResult {i}")
-            print(f"Score: {item['score']:.3f}")
-            print(item["chunk"]["text"][:300], "...\n")
-
-        print("=" * 70)
-        print("KNOWLEDGE GRAPH")
-        print("=" * 70)
-
-        if result["entity"]:
-
-            print(
-                f"Entity: {result['entity']['canonical_name']} "
-                f"({result['entity']['ontology_class']})\n"
-            )
-
-            for rel in result["graph"][:10]:
-
-                print(
-                    f"{rel['relation']:18} → "
-                    f"{rel['entity']} ({rel['type']})"
-                )
-
-        else:
-
-            print("No graph entity found.")
-    else:
-
-        print(
-            f"Entity: {result['graph_results']['entity']['canonical_name']}"
-        )
-
-        for rel in result["graph_results"]["related"][:10]:
-
-            print(
-                f"{rel['relation']} → {rel['entity']} ({rel['type']})"
-            )
+    try:
+        print("Medical Neo4j Graph Search (type exit to quit)")
+        while True:
+            q = input("\nSearch: ").strip()
+            if q.lower() in {"exit", "quit"}:
+                break
+            if not q:
+                continue
+            result = graph_search(q)
+            print("\nMATCHED CONCEPTS")
+            for x in result["matched_entities"]:
+                print(x["name"], x["labels"], x["concept_type"])
+            print("\nIDENTITY MAPPINGS")
+            for x in result["identity_mappings"]:
+                print(x["original_name"], "->", x["ontology_name"],
+                      x["mapping_properties"])
+            print("\nDOCUMENT EVIDENCE")
+            for x in result["evidence_chunks"]:
+                print("\n", x["chunk_id"], x["document"], x["document_path"])
+                print((x.get("text") or "")[:1200])
+            print("\nRELATIONSHIP CANDIDATES")
+            for x in result["medical_relationships"]:
+                print(x["source_name"], x["relation_type"], x["target_name"],
+                      "| status:", x["validation_status"])
+    finally:
+        close_driver()

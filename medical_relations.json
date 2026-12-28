@@ -9,6 +9,8 @@
     "min_linking_score": 0.7,
     "max_between_chars": 120,
     "max_relation_to_endpoint_chars": 65,
+    "entity_validation_enabled": true,
+    "entity_validation_audit_file": "entity_validation_audit.json",
     "relation_patterns": {
       "HAS_WARNING_SIGN": [
         "\\bwarning signs?\\s+(?:include|are|such as)\\b",
@@ -168,7 +170,7 @@
         "\\bprogression to\\b"
       ]
     },
-    "note": "Rule-based relation candidates with sentence-level evidence. Linking scores measure entity-linking strength, not relationship correctness. Filters are heuristic. Validate candidates before using them as medical facts."
+    "note": "Rule-based relation candidates with sentence-level evidence. Linking scores measure entity-linking strength, not relationship correctness. Filters are heuristic. Entity candidates are classified as ACCEPTED, REVIEW, or REJECTED using heuristic validation. These decisions are not clinical validation. Validate candidates before using them as medical facts."
   },
   "statistics": {
     "input_chunks": 534,
@@ -179,82 +181,33 @@
     "table_or_list_sentences_filtered": 780,
     "linked_entity_mentions": 16433,
     "low_score_mentions_filtered": 0,
-    "candidate_pairs_checked": 11727,
-    "too_distant_pairs_filtered": 20,
-    "relation_phrase_not_found": 11649,
-    "negated_candidates_filtered": 1,
+    "candidate_pairs_checked": 10988,
+    "too_distant_pairs_filtered": 17,
+    "relation_phrase_not_found": 10922,
+    "dependency_path_filtered": 11,
+    "negated_candidates_filtered": 0,
     "artifact_candidates_filtered": 0,
-    "invalid_entity_pairs_filtered": 27,
+    "invalid_entity_pairs_filtered": 17,
     "duplicate_candidates_filtered": 0,
-    "relations_found": 30
+    "relations_found": 21,
+    "entity_candidates_accepted": 13829,
+    "entity_candidates_review": 2086,
+    "entity_candidates_rejected": 518,
+    "entity_validation_pairs_filtered": 739
   },
   "relationship_type_counts": {
-    "CAUSES": 15,
     "FOLLOWED_BY": 3,
     "OCCURS_IN_REGION": 1,
     "INDICATES": 2,
     "ASSOCIATED_WITH": 1,
     "RECOMMENDED_FOR": 1,
     "HAS_RISK_FACTOR": 1,
+    "CAUSES": 6,
     "DETECTED_BY": 4,
     "HAS_SYMPTOM": 1,
     "AFFECTS_BODY_SYSTEM": 1
   },
   "relations": [
-    {
-      "source_id": "C0332453",
-      "source_name": "Disruption",
-      "source_mention": "disruption",
-      "relation": "CAUSES",
-      "target_id": "C1519222",
-      "target_name": "Security - service",
-      "target_mention": "health security",
-      "evidence_phrase": "due to",
-      "evidence_sentence": "Of particular signifi cance is the 2005 World Health Assembly \nresolution WHA58.3 on the revision of the International Health Regulations (IHR) (3), \nwhich includes dengue as an example of a disease that may constitute a public health \nemergency of international concern with implications for health security due to disruption \nand rapid epidemic spread beyond national borders.",
-      "source_path": "who/9789241547871_eng.pdf",
-      "chunk_id": "25",
-      "sentence_index": 5,
-      "source_linking_score": 0.9145675897598267,
-      "target_linking_score": 0.7495627999305725,
-      "candidate_status": "requires_medical_validation",
-      "relation_confidence": null
-    },
-    {
-      "source_id": "C0332453",
-      "source_name": "Disruption",
-      "source_mention": "disruption",
-      "relation": "CAUSES",
-      "target_id": "C1519222",
-      "target_name": "Security - service",
-      "target_mention": "health security",
-      "evidence_phrase": "due to",
-      "evidence_sentence": "of a disease that may constitute a public health \nemergency of international concern with implications for health security due to disruption \nand rapid epidemic spread beyond national borders.",
-      "source_path": "who/9789241547871_eng.pdf",
-      "chunk_id": "26",
-      "sentence_index": 0,
-      "source_linking_score": 0.9145675897598267,
-      "target_linking_score": 0.7495627999305725,
-      "candidate_status": "requires_medical_validation",
-      "relation_confidence": null
-    },
-    {
-      "source_id": "C0011311",
-      "source_name": "Dengue Fever",
-      "source_mention": "dengue",
-      "relation": "CAUSES",
-      "target_id": "C2828008",
-      "target_name": "Burden",
-      "target_mention": "burden",
-      "evidence_phrase": "due to",
-      "evidence_sentence": "e worldwide live in \nmember states of the WHO South-East Asia Region and Western Pacific Region, which \nbear nearly 75% of the current global disease burden due to dengue.",
-      "source_path": "who/9789241547871_eng.pdf",
-      "chunk_id": "28",
-      "sentence_index": 0,
-      "source_linking_score": 0.9773181676864624,
-      "target_linking_score": 0.960345983505249,
-      "candidate_status": "requires_medical_validation",
-      "relation_confidence": null
-    },
     {
       "source_id": "C0026584",
       "source_name": "Culicidae",
@@ -270,6 +223,22 @@
       "sentence_index": 3,
       "source_linking_score": 0.9700802564620972,
       "target_linking_score": 0.9661810994148254,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "mosquito",
+      "target_syntactic_root": "outbreak",
+      "source_dependency": "nmod",
+      "target_dependency": "nmod",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -288,24 +257,22 @@
       "sentence_index": 4,
       "source_linking_score": 0.9773181676864624,
       "target_linking_score": 0.9899754524230957,
-      "candidate_status": "requires_medical_validation",
-      "relation_confidence": null
-    },
-    {
-      "source_id": "C0011311",
-      "source_name": "Dengue Fever",
-      "source_mention": "dengue",
-      "relation": "CAUSES",
-      "target_id": "C2828008",
-      "target_name": "Burden",
-      "target_mention": "burden",
-      "evidence_phrase": "due to",
-      "evidence_sentence": "Available data from South-East Asia is largely derived from hospitalized cases among \nchildren but the burden due to uncomplicated dengue fever is also considerable.",
-      "source_path": "who/9789241547871_eng.pdf",
-      "chunk_id": "57",
-      "sentence_index": 5,
-      "source_linking_score": 0.9773181676864624,
-      "target_linking_score": 0.960345983505249,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "dengue",
+      "target_syntactic_root": "states",
+      "source_dependency": "nmod",
+      "target_dependency": "nmod",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -324,6 +291,23 @@
       "sentence_index": 4,
       "source_linking_score": 0.9658954739570618,
       "target_linking_score": 0.9811561107635498,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "REVIEW",
+        "reasons": [
+          "NON_HEAD_GRAMMATICAL_MODIFIER",
+          "AMBIGUOUS_FINDING_SEMANTIC_TYPE"
+        ]
+      },
+      "source_syntactic_root": "pressure",
+      "target_syntactic_root": "severe",
+      "source_dependency": "nsubj",
+      "target_dependency": "amod",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -342,6 +326,22 @@
       "sentence_index": 0,
       "source_linking_score": 0.9765130877494812,
       "target_linking_score": 0.9928333759307861,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "health",
+      "target_syntactic_root": "who",
+      "source_dependency": "nmod",
+      "target_dependency": "compound",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -360,6 +360,22 @@
       "sentence_index": 6,
       "source_linking_score": 0.9407753348350525,
       "target_linking_score": 0.991172730922699,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "spray",
+      "target_syntactic_root": "emergency",
+      "source_dependency": "nsubjpass",
+      "target_dependency": "compound",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -378,6 +394,22 @@
       "sentence_index": 5,
       "source_linking_score": 0.995758056640625,
       "target_linking_score": 0.9818795919418335,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "resistance",
+      "target_syntactic_root": "pyrethroid",
+      "source_dependency": "nsubj",
+      "target_dependency": "xcomp",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -396,6 +428,22 @@
       "sentence_index": 2,
       "source_linking_score": 0.9882238507270813,
       "target_linking_score": 0.9791039228439331,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "REVIEW",
+        "reasons": [
+          "NON_HEAD_GRAMMATICAL_MODIFIER"
+        ]
+      },
+      "source_syntactic_root": "level",
+      "target_syntactic_root": "increase",
+      "source_dependency": "nmod",
+      "target_dependency": "amod",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -414,6 +462,22 @@
       "sentence_index": 7,
       "source_linking_score": 0.74710613489151,
       "target_linking_score": 0.9985058903694153,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "level",
+      "target_syntactic_root": "igg",
+      "source_dependency": "nmod",
+      "target_dependency": "compound",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -432,6 +496,22 @@
       "sentence_index": 1,
       "source_linking_score": 0.74710613489151,
       "target_linking_score": 0.9985058903694153,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "level",
+      "target_syntactic_root": "igg",
+      "source_dependency": "nmod",
+      "target_dependency": "compound",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -450,6 +530,22 @@
       "sentence_index": 5,
       "source_linking_score": 0.9673718810081482,
       "target_linking_score": 0.9616571664810181,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "chikungunya",
+      "target_syntactic_root": "fever",
+      "source_dependency": "conj",
+      "target_dependency": "nmod",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -468,6 +564,22 @@
       "sentence_index": 7,
       "source_linking_score": 0.9821396470069885,
       "target_linking_score": 0.9616571664810181,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "patient",
+      "target_syntactic_root": "fever",
+      "source_dependency": "nsubjpass",
+      "target_dependency": "nmod",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -486,6 +598,22 @@
       "sentence_index": 5,
       "source_linking_score": 0.8580523729324341,
       "target_linking_score": 0.985835075378418,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "b-cell",
+      "target_syntactic_root": "reactivity",
+      "source_dependency": "nmod",
+      "target_dependency": "compound",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -504,6 +632,22 @@
       "sentence_index": 1,
       "source_linking_score": 0.8580523729324341,
       "target_linking_score": 0.985835075378418,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "b-cell",
+      "target_syntactic_root": "reactivity",
+      "source_dependency": "nmod",
+      "target_dependency": "compound",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -522,6 +666,22 @@
       "sentence_index": 8,
       "source_linking_score": 0.9708646535873413,
       "target_linking_score": 0.9871186017990112,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "isolation",
+      "target_syntactic_root": "assay",
+      "source_dependency": "ROOT",
+      "target_dependency": "nmod",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -540,24 +700,22 @@
       "sentence_index": 2,
       "source_linking_score": 0.9708646535873413,
       "target_linking_score": 0.9871186017990112,
-      "candidate_status": "requires_medical_validation",
-      "relation_confidence": null
-    },
-    {
-      "source_id": "C0004793",
-      "source_name": "Base Sequence",
-      "source_mention": "sequenc",
-      "relation": "CAUSES",
-      "target_id": "C0205369",
-      "target_name": "Specific qualifier value",
-      "target_mention": "specific",
-      "evidence_phrase": "due to",
-      "evidence_sentence": "The \nTaqMan real-time PCR is highly specific due to the sequenc",
-      "source_path": "who/9789241547871_eng.pdf",
-      "chunk_id": "331",
-      "sentence_index": 7,
-      "source_linking_score": 0.8386964201927185,
-      "target_linking_score": 0.9784817099571228,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "isolation",
+      "target_syntactic_root": "assay",
+      "source_dependency": "nsubj",
+      "target_dependency": "nmod",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -576,6 +734,22 @@
       "sentence_index": 1,
       "source_linking_score": 0.9873442649841309,
       "target_linking_score": 0.9773805141448975,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "density",
+      "target_syntactic_root": "spectrophotometer",
+      "source_dependency": "nsubjpass",
+      "target_dependency": "nmod",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -594,42 +768,23 @@
       "sentence_index": 4,
       "source_linking_score": 0.996591329574585,
       "target_linking_score": 0.7514214515686035,
-      "candidate_status": "requires_medical_validation",
-      "relation_confidence": null
-    },
-    {
-      "source_id": "C0162337",
-      "source_name": "Vascular Permeability",
-      "source_mention": "vascular \npermeability",
-      "relation": "CAUSES",
-      "target_id": "C0546884",
-      "target_name": "Hypovolemia",
-      "target_mention": "hypovolaemia",
-      "evidence_phrase": "due to",
-      "evidence_sentence": "Haemoconcentration, as estimated by an increase in haematocrit of 20% or more \ncompared with convalescent values, is suggestive of hypovolaemia due to vascular \npermeability and plasma leakage.",
-      "source_path": "who/9789241547871_eng.pdf",
-      "chunk_id": "345",
-      "sentence_index": 7,
-      "source_linking_score": 0.9764639735221863,
-      "target_linking_score": 0.9760708808898926,
-      "candidate_status": "requires_medical_validation",
-      "relation_confidence": null
-    },
-    {
-      "source_id": "C0162337",
-      "source_name": "Vascular Permeability",
-      "source_mention": "vascular \npermeability",
-      "relation": "CAUSES",
-      "target_id": "C0546884",
-      "target_name": "Hypovolemia",
-      "target_mention": "hypovolaemia",
-      "evidence_phrase": "due to",
-      "evidence_sentence": "red with convalescent values, is suggestive of hypovolaemia due to vascular \npermeability and plasma leakage.",
-      "source_path": "who/9789241547871_eng.pdf",
-      "chunk_id": "346",
-      "sentence_index": 0,
-      "source_linking_score": 0.9764639735221863,
-      "target_linking_score": 0.9760708808898926,
+      "source_entity_validation": {
+        "status": "REVIEW",
+        "reasons": [
+          "NON_HEAD_GRAMMATICAL_MODIFIER",
+          "AMBIGUOUS_FINDING_SEMANTIC_TYPE"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "REVIEW",
+        "reasons": [
+          "NON_HEAD_GRAMMATICAL_MODIFIER"
+        ]
+      },
+      "source_syntactic_root": "positive",
+      "target_syntactic_root": "anti-dengue",
+      "source_dependency": "amod",
+      "target_dependency": "amod",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -648,24 +803,22 @@
       "sentence_index": 3,
       "source_linking_score": 0.9837609529495239,
       "target_linking_score": 0.9938835501670837,
-      "candidate_status": "requires_medical_validation",
-      "relation_confidence": null
-    },
-    {
-      "source_id": "C0205263",
-      "source_name": "Induce (action)",
-      "source_mention": "induce",
-      "relation": "CAUSES",
-      "target_id": "C0231239",
-      "target_name": "Fluctuation",
-      "target_mention": "fluctuations",
-      "evidence_phrase": "caused by",
-      "evidence_sentence": "Tyre larvitraps \ndiffer functionally from ovitraps in that water level fluctuations caused by rainfall induce the \nhatching of eggs, and it is the larvae that are counted rather than the eggs deposited on \nthe inner surfaces of the trap.",
-      "source_path": "who/9789241547871_eng.pdf",
-      "chunk_id": "403",
-      "sentence_index": 1,
-      "source_linking_score": 0.972958505153656,
-      "target_linking_score": 0.9694300293922424,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "sentinel",
+      "target_syntactic_root": "test",
+      "source_dependency": "nsubj",
+      "target_dependency": "advcl",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -684,6 +837,22 @@
       "sentence_index": 5,
       "source_linking_score": 0.8514294624328613,
       "target_linking_score": 0.9773181676864624,
+      "source_entity_validation": {
+        "status": "REVIEW",
+        "reasons": [
+          "NON_HEAD_GRAMMATICAL_MODIFIER"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "serologically",
+      "target_syntactic_root": "dengue",
+      "source_dependency": "advmod",
+      "target_dependency": "nsubjpass",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -702,6 +871,22 @@
       "sentence_index": 2,
       "source_linking_score": 0.9816476106643677,
       "target_linking_score": 0.9709064364433289,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "virus",
+      "target_syntactic_root": "mosquito",
+      "source_dependency": "nsubj",
+      "target_dependency": "dobj",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     },
@@ -720,24 +905,22 @@
       "sentence_index": 3,
       "source_linking_score": 0.9743688106536865,
       "target_linking_score": 0.772802472114563,
-      "candidate_status": "requires_medical_validation",
-      "relation_confidence": null
-    },
-    {
-      "source_id": "C0014507",
-      "source_name": "Epidemiology",
-      "source_mention": "epidemiological",
-      "relation": "CAUSES",
-      "target_id": "C0002454",
-      "target_name": "Americas",
-      "target_mention": "Americas",
-      "evidence_phrase": "due to",
-      "evidence_sentence": "Trials need to take place in multiple countries \n– particularly in both Asia and the Americas – due to the distinct epidemiological \ncharacteristics and the viruses circulating in each region.",
-      "source_path": "who/9789241547871_eng.pdf",
-      "chunk_id": "469",
-      "sentence_index": 3,
-      "source_linking_score": 0.9678532481193542,
-      "target_linking_score": 0.982305109500885,
+      "source_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "target_entity_validation": {
+        "status": "ACCEPTED",
+        "reasons": [
+          "NO_OBVIOUS_EXTRACTION_ARTIFACT"
+        ]
+      },
+      "source_syntactic_root": "virus",
+      "target_syntactic_root": "immunity",
+      "source_dependency": "nmod",
+      "target_dependency": "nmod",
       "candidate_status": "requires_medical_validation",
       "relation_confidence": null
     }

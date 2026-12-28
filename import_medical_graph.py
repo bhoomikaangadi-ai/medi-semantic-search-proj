@@ -114,7 +114,7 @@ def main():
     try:
         driver.verify_connectivity()
 
-        with driver.session() as session:
+        with driver.session(database="neo4j") as session:
             session.run("""
                 CREATE CONSTRAINT medical_graph_entity_id IF NOT EXISTS
                 FOR (n:MedicalGraphEntity)
