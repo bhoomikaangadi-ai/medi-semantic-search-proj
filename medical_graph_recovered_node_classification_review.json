@@ -1,0 +1,242 @@
+[
+  {
+    "cui": "C1519222",
+    "graph_name": "Security - service",
+    "umls_canonical_name": "Security - service",
+    "umls_semantic_types": "T077",
+    "suggested_project_class": "Unclassified",
+    "decision_status": "REVIEW",
+    "reason": "Security service is not a current ontology entity class.",
+    "umls_definition": "Services provided to prevent, deter, detect and/or document crime, fire, disorder or violations of company rules."
+  },
+  {
+    "cui": "C2828008",
+    "graph_name": "Burden",
+    "umls_canonical_name": "Burden",
+    "umls_semantic_types": "T078",
+    "suggested_project_class": "Unclassified",
+    "decision_status": "REVIEW",
+    "reason": "Burden is context-dependent and too broad for automatic classification.",
+    "umls_definition": "The quantity of something that is borne or carried by an individual or population."
+  },
+  {
+    "cui": "C0026584",
+    "graph_name": "Culicidae",
+    "umls_canonical_name": "Culicidae",
+    "umls_semantic_types": "T204",
+    "suggested_project_class": "MosquitoFamily",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "Culicidae is a mosquito family, not an individual species.",
+    "umls_definition": "A family of the order DIPTERA that comprises the mosquitoes. The larval stages are aquatic, and the adults can be recognized by the characteristic WINGS, ANIMAL venation, the scales along the wing veins, and the long proboscis. Many species are of particular medical importance."
+  },
+  {
+    "cui": "C0012652",
+    "graph_name": "Disease Outbreaks",
+    "umls_canonical_name": "Disease Outbreaks",
+    "umls_semantic_types": "T067",
+    "suggested_project_class": "EpidemiologicalEvent",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "Disease outbreak is an epidemiological event.",
+    "umls_definition": "Sudden increase in the incidence of a disease. The concept includes EPIDEMICS and PANDEMICS."
+  },
+  {
+    "cui": "C0949236",
+    "graph_name": "Pulse Pressure",
+    "umls_canonical_name": "Pulse Pressure",
+    "umls_semantic_types": "T040",
+    "suggested_project_class": "ClinicalMeasurement",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "Pulse pressure is a physiological measurement; T040 does not establish Sign.",
+    "umls_definition": "The force of a heart contraction measured by the difference between the diastolic and systolic blood pressure measurements."
+  },
+  {
+    "cui": "C0034019",
+    "graph_name": "public health medicine (field)",
+    "umls_canonical_name": "public health medicine (field)",
+    "umls_semantic_types": "T091",
+    "suggested_project_class": "BiomedicalDiscipline",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "Public health medicine is a medical discipline.",
+    "umls_definition": "Branch of medicine concerned with the prevention and control of disease and disability, and the promotion of physical and mental health of the population on the international, national, state, or municipal level."
+  },
+  {
+    "cui": "C0043237",
+    "graph_name": "World Health Organization",
+    "umls_canonical_name": "World Health Organization",
+    "umls_semantic_types": "T093",
+    "suggested_project_class": "HealthcareOrganization",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "World Health Organization is an organization.",
+    "umls_definition": "A specialized agency of the United Nations designed as a coordinating authority on international health work; its aim is to promote the attainment of the highest possible level of health by all peoples."
+  },
+  {
+    "cui": "C0233601",
+    "graph_name": "Spraying behavior",
+    "umls_canonical_name": "Spraying behavior",
+    "umls_semantic_types": "T048",
+    "suggested_project_class": "PreventionMethod",
+    "decision_status": "REVIEW",
+    "reason": "Spraying may be preventive, but context must confirm its role.",
+    "umls_definition": "The technique of administration of a pharmaceutical product by atomizing or otherwise dissipating it into a fine dispersion of particles in air, directing it such that it comes into contact with the affected area."
+  },
+  {
+    "cui": "C0013956",
+    "graph_name": "Emergency Situation",
+    "umls_canonical_name": "Emergency Situation",
+    "umls_semantic_types": "T067",
+    "suggested_project_class": "EmergencyEvent",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "Emergency situation is an event or situation, not a medical complication by default.",
+    "umls_definition": "A sudden unforeseen crisis that requires immediate action."
+  },
+  {
+    "cui": "C0237834",
+    "graph_name": "Resistance (Psychotherapeutic)",
+    "umls_canonical_name": "Resistance (Psychotherapeutic)",
+    "umls_semantic_types": "T041",
+    "suggested_project_class": "Unclassified",
+    "decision_status": "REJECT_MAPPING_REVIEW_CUI",
+    "reason": "Psychotherapeutic resistance may be an incorrect concept for the intended mention.",
+    "umls_definition": ""
+  },
+  {
+    "cui": "C1326927",
+    "graph_name": "pyrethroid resistance",
+    "umls_canonical_name": "pyrethroid resistance",
+    "umls_semantic_types": "T043",
+    "suggested_project_class": "ResistanceFactor",
+    "decision_status": "REVIEW_OBSOLETE_UMLS",
+    "reason": "UMLS concept is marked obsolete; verify a replacement concept before use.",
+    "umls_definition": "OBSOLETE. (Was not defined before being made obsolete). [GOC:go_curators]"
+  },
+  {
+    "cui": "C0441889",
+    "graph_name": "Levels (qualifier value)",
+    "umls_canonical_name": "Levels (qualifier value)",
+    "umls_semantic_types": "T080",
+    "suggested_project_class": "Unclassified",
+    "decision_status": "EXCLUDE_GENERIC_QUALIFIER",
+    "reason": "Generic qualifier value is not a useful medical graph entity.",
+    "umls_definition": "A position on a scale measuring intensity, quality, or amount."
+  },
+  {
+    "cui": "C0030705",
+    "graph_name": "Patients",
+    "umls_canonical_name": "Patients",
+    "umls_semantic_types": "T101",
+    "suggested_project_class": "Patient",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "T101 identifies patients, not the existing PatientGroup class T100.",
+    "umls_definition": "Individuals participating in the health care system for the purpose of receiving therapeutic, diagnostic, or preventive procedures."
+  },
+  {
+    "cui": "C0682638",
+    "graph_name": "Memory B Cells",
+    "umls_canonical_name": "Memory B Cells",
+    "umls_semantic_types": "T025",
+    "suggested_project_class": "Cell",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "T025 supports a cell classification; not BodySystem.",
+    "umls_definition": "A subset of activated B cells generated in response to primary immune challenge or immunization which are capable of giving rise to antibody-secreting cells upon re-challenge (see IMMUNOLOGIC MEMORY). Memory B cells feature many discrete properties indicative of differentiation through ISOTYPE SWITCHING and/or IMMUNOGLOBULIN SOMATIC HYPERMUTATION for rapid and robust recall of specific antibody responses."
+  },
+  {
+    "cui": "C0010357",
+    "graph_name": "Cross Reactions",
+    "umls_canonical_name": "Cross Reactions",
+    "umls_semantic_types": "T044",
+    "suggested_project_class": "ImmunologicReaction",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "Cross-reaction is an immunological reaction; not a Sign by T044.",
+    "umls_definition": "Serological reactions in which an antiserum against one antigen reacts with a non-identical but closely related antigen."
+  },
+  {
+    "cui": "C0004793",
+    "graph_name": "Base Sequence",
+    "umls_canonical_name": "Base Sequence",
+    "umls_semantic_types": "T086",
+    "suggested_project_class": "MolecularSequence",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "Base sequence is a molecular sequence concept.",
+    "umls_definition": "The sequence of PURINES and PYRIMIDINES in nucleic acids and polynucleotides. It is also called nucleotide sequence."
+  },
+  {
+    "cui": "C0205369",
+    "graph_name": "Specific qualifier value",
+    "umls_canonical_name": "Specific qualifier value",
+    "umls_semantic_types": "T080",
+    "suggested_project_class": "Unclassified",
+    "decision_status": "EXCLUDE_GENERIC_QUALIFIER",
+    "reason": "Generic qualifier value is not a useful medical graph entity.",
+    "umls_definition": "Clearly and explicitly stated."
+  },
+  {
+    "cui": "C0439164",
+    "graph_name": "Optical density units",
+    "umls_canonical_name": "Optical density units",
+    "umls_semantic_types": "T081",
+    "suggested_project_class": "MeasurementUnit",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "Optical density units describe a measurement unit.",
+    "umls_definition": "An indication of the type of unit of measure being used to express an optical density of a substance."
+  },
+  {
+    "cui": "C0183400",
+    "graph_name": "Spectrophotometers",
+    "umls_canonical_name": "Spectrophotometers",
+    "umls_semantic_types": "T074",
+    "suggested_project_class": "DiagnosticInstrument",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "Spectrophotometer is an instrument, not a DiagnosticTest.",
+    "umls_definition": "A photometer that measures the intensity of light as a function of wavelength."
+  },
+  {
+    "cui": "C0162337",
+    "graph_name": "Vascular Permeability",
+    "umls_canonical_name": "Vascular Permeability",
+    "umls_semantic_types": "T042",
+    "suggested_project_class": "PhysiologicalProcess",
+    "decision_status": "REVIEW",
+    "reason": "Vascular permeability needs contextual confirmation and a suitable class.",
+    "umls_definition": ""
+  },
+  {
+    "cui": "C0546884",
+    "graph_name": "Hypovolemia",
+    "umls_canonical_name": "Hypovolemia",
+    "umls_semantic_types": "T033",
+    "suggested_project_class": "Sign",
+    "decision_status": "EXISTING_CLASS_SUPPORTED",
+    "reason": "UMLS semantic type T033 matches the schema Sign class.",
+    "umls_definition": "An abnormally low volume of blood circulating through the body. It may result in hypovolemic shock (see SHOCK)."
+  },
+  {
+    "cui": "C0950580",
+    "graph_name": "sentinel",
+    "umls_canonical_name": "sentinel",
+    "umls_semantic_types": "T109;T131",
+    "suggested_project_class": "Unclassified",
+    "decision_status": "REVIEW_AMBIGUOUS_CUI",
+    "reason": "Multiple semantic types T109 and T131; sentinel is ambiguous.",
+    "umls_definition": ""
+  },
+  {
+    "cui": "C0020965",
+    "graph_name": "Active immunity",
+    "umls_canonical_name": "Active immunity",
+    "umls_semantic_types": "T042",
+    "suggested_project_class": "PhysiologicalProcess",
+    "decision_status": "REVIEW_NEW_CLASS",
+    "reason": "Active immunity is an immunological physiological concept, not BodySystem.",
+    "umls_definition": "Resistance to a disease agent resulting from the production of specific antibodies by the host, either after exposure to the disease or after vaccination."
+  },
+  {
+    "cui": "C0014507",
+    "graph_name": "Epidemiology",
+    "umls_canonical_name": "Epidemiology",
+    "umls_semantic_types": "T091",
+    "suggested_project_class": "BiomedicalDiscipline",
+    "decision_status": "NEW_CLASS_RECOMMENDED",
+    "reason": "Epidemiology is a biomedical discipline.",
+    "umls_definition": "Field concerned with the determination of causes, incidence, and characteristic behavior of disease outbreaks affecting human populations. It includes the interrelationships of host, agent, and environment as related to the distribution and control of disease."
+  }
+]

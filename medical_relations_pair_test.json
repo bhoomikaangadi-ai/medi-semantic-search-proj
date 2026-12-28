@@ -1,0 +1,524 @@
+{
+  "metadata": {
+    "input_file": "medical_chunks_source.json",
+    "excluded_paths": [
+      "kaggle/dengue.csv",
+      "medical_documents/kaggle/dengue.csv"
+    ],
+    "model": "en_core_sci_sm",
+    "min_linking_score": 0.7,
+    "max_between_chars": 120,
+    "max_relation_to_endpoint_chars": 65,
+    "relation_patterns": {
+      "HAS_WARNING_SIGN": [
+        "\\bwarning signs?\\s+(?:include|are|such as)\\b",
+        "\\bwarning signs?\\s+(?:may include|can include)\\b"
+      ],
+      "HAS_COMPLICATION": [
+        "\\bcomplications?\\s+include\\b",
+        "\\bcomplicated by\\b",
+        "\\bmay be complicated by\\b"
+      ],
+      "HAS_RISK_FACTOR": [
+        "\\brisk factors?\\s+(?:include|are)\\b",
+        "\\bincreases?\\s+the risk of\\b",
+        "\\bat increased risk of\\b",
+        "\\bpredisposes?\\s+to\\b",
+        "\\brisk factor for\\b"
+      ],
+      "AFFECTS_BODY_SYSTEM": [
+        "\\baffects?\\b",
+        "\\binvolves?\\b",
+        "\\baffecting\\b",
+        "\\binvolvement of\\b"
+      ],
+      "HAS_LAB_FINDING": [
+        "\\blaboratory findings?\\s+include\\b",
+        "\\blab findings?\\s+include\\b",
+        "\\bassociated laboratory findings?\\s+include\\b",
+        "\\bshows? evidence of\\b"
+      ],
+      "DETECTED_BY": [
+        "\\bdetected by\\b",
+        "\\bdetected using\\b",
+        "\\bidentified by\\b",
+        "\\bidentified using\\b",
+        "\\bmeasured by\\b",
+        "\\bmeasured using\\b"
+      ],
+      "DIAGNOSED_BY": [
+        "\\bdiagnosed by\\b",
+        "\\bdiagnosed using\\b",
+        "\\bdiagnosis is confirmed by\\b",
+        "\\bconfirmed by\\b",
+        "\\bdiagnostic tests?\\s+include\\b",
+        "\\bdiagnostic test is\\b"
+      ],
+      "TRANSMITTED_BY": [
+        "\\btransmitted by\\b",
+        "\\bspread by\\b",
+        "\\bcarried by\\b"
+      ],
+      "HAS_TRANSMISSION_ROUTE": [
+        "\\btransmitted through\\b",
+        "\\bspread through\\b",
+        "\\btransmitted via\\b",
+        "\\bspread via\\b"
+      ],
+      "PREVENTED_BY": [
+        "\\bprevented by\\b",
+        "\\bprevention includes\\b",
+        "\\bprevented through\\b",
+        "\\bcan be prevented by\\b"
+      ],
+      "MANAGED_WITH": [
+        "\\bmanaged with\\b",
+        "\\bmanagement includes\\b",
+        "\\bmanaged using\\b",
+        "\\bclinical management includes\\b"
+      ],
+      "TREATED_WITH": [
+        "\\bis treated with\\b",
+        "\\bare treated with\\b",
+        "\\btreated using\\b",
+        "\\btreatment includes\\b",
+        "\\btherapy includes\\b",
+        "\\btreated by\\b"
+      ],
+      "REQUIRES_MONITORING": [
+        "\\bmonitoring includes\\b",
+        "\\brequires? monitoring of\\b",
+        "\\bshould be monitored for\\b"
+      ],
+      "CONTRAINDICATED_IN": [
+        "\\bcontraindicated in\\b",
+        "\\bshould not be used in\\b",
+        "\\bmust be avoided in\\b",
+        "\\bavoid in patients with\\b"
+      ],
+      "RECOMMENDED_FOR": [
+        "\\brecommended for\\b",
+        "\\bindicated for\\b",
+        "\\bused for the treatment of\\b"
+      ],
+      "INDICATES": [
+        "\\bis indicative of\\b",
+        "\\bmay indicate\\b",
+        "\\bcan indicate\\b",
+        "\\bindicates?\\b",
+        "\\bsuggests?\\b"
+      ],
+      "CAUSES": [
+        "\\bcauses?\\b(?!\\s+of\\b)",
+        "\\bleads to\\b",
+        "\\bresults in\\b",
+        "\\bcontributes to\\b"
+      ],
+      "CAUSED_BY": [
+        "\\bcaused by\\b",
+        "\\bresults from\\b",
+        "\\bresulting from\\b"
+      ],
+      "HAS_SYMPTOM": [
+        "\\bsymptoms?\\s+include\\b",
+        "\\bpresents with\\b",
+        "\\bpresenting with\\b",
+        "\\bmanifest(?:s|ed|ing)? with\\b",
+        "\\bcomplains of\\b"
+      ],
+      "HAS_SIGN": [
+        "\\bclinical signs?\\s+include\\b",
+        "\\bsigns?\\s+include\\b",
+        "\\bexamination reveals\\b",
+        "\\bphysical examination shows\\b",
+        "\\bcharacterized by\\b"
+      ],
+      "ASSOCIATED_WITH": [
+        "\\bassociated with\\b",
+        "\\bcorrelated with\\b",
+        "\\bcommonly seen with\\b",
+        "\\boccurs with\\b",
+        "\\blinked to\\b"
+      ],
+      "AFFECTS_POPULATION": [
+        "\\bcommonly affects\\b",
+        "\\bmainly affects\\b",
+        "\\bprimarily affects\\b",
+        "\\bmore common in\\b",
+        "\\bmost common among\\b"
+      ],
+      "OCCURS_IN_REGION": [
+        "\\bendemic in\\b",
+        "\\bprevalent in\\b",
+        "\\bcommonly occurs in\\b",
+        "\\breported in\\b",
+        "\\boccurs in\\b"
+      ],
+      "HAS_SEVERITY": [
+        "\\bseverity is classified as\\b",
+        "\\bseverity is classified into\\b",
+        "\\bclassified into severity grades?\\b",
+        "\\bclassified as\\b",
+        "\\bgraded as\\b"
+      ],
+      "FOLLOWED_BY": [
+        "\\bfollowed by\\b",
+        "\\bprogresses to\\b",
+        "\\bprogression to\\b"
+      ]
+    },
+    "note": "Rule-based relation candidates with sentence-level evidence. Linking scores measure entity-linking strength, not relationship correctness. Filters are heuristic. Validate candidates before using them as medical facts."
+  },
+  "statistics": {
+    "input_chunks": 534,
+    "excluded_chunks": 0,
+    "empty_chunks": 0,
+    "processed_chunks": 534,
+    "sentences_checked": 3771,
+    "table_or_list_sentences_filtered": 780,
+    "linked_entity_mentions": 16433,
+    "low_score_mentions_filtered": 0,
+    "candidate_pairs_checked": 20972,
+    "too_distant_pairs_filtered": 95,
+    "relation_phrase_not_found": 20750,
+    "negated_candidates_filtered": 0,
+    "artifact_candidates_filtered": 0,
+    "invalid_entity_pairs_filtered": 21,
+    "duplicate_candidates_filtered": 1,
+    "relations_found": 4,
+    "unsupported_schema_relations_filtered": 101
+  },
+  "relationship_type_counts": {
+    "HAS_SIGN": 1,
+    "CAUSED_BY": 3
+  },
+  "relations": [
+    {
+      "source_id": "C0745178",
+      "source_name": "Hypotensive Shock",
+      "source_mention": "normotensive shock",
+      "relation": "HAS_SIGN",
+      "target_id": "C0240840",
+      "target_name": "Narrow pulse pressure",
+      "target_mention": "narrowing \npulse pressure",
+      "evidence_phrase": "characterized by",
+      "evidence_sentence": "Early shock (also known as \ncompensated or normotensive shock) is characterized by narrowing \npulse pressure (systolic minus diastolic BP < 20 mmHg), increasing \nheart rate, and delayed capillary refill or cool extremities.",
+      "source_path": "cdc/20240521_342849-B_PRESS_READY_PocketGuideDCMC_UPDATE.pdf",
+      "chunk_id": "3",
+      "sentence_index": 7,
+      "source_linking_score": 0.7072610259056091,
+      "target_linking_score": 0.967782735824585,
+      "source_candidate_rankings": [
+        {
+          "concept_id": "C0745178",
+          "canonical_name": "Hypotensive Shock",
+          "score": 0.7072610259056091,
+          "semantic_types": [
+            "T047"
+          ],
+          "ontology_class": "Disease"
+        }
+      ],
+      "target_candidate_rankings": [
+        {
+          "concept_id": "C0240840",
+          "canonical_name": "Narrow pulse pressure",
+          "score": 0.967782735824585,
+          "semantic_types": [
+            "T033"
+          ],
+          "ontology_class": "Sign"
+        },
+        {
+          "concept_id": "C0949236",
+          "canonical_name": "Pulse Pressure",
+          "score": 0.742489755153656,
+          "semantic_types": [
+            "T040"
+          ],
+          "ontology_class": null
+        }
+      ],
+      "source_linking_review_flags": [
+        "low_linking_score_review"
+      ],
+      "target_linking_review_flags": [
+        "no_automatic_issue_detected"
+      ],
+      "source_ontology_class": "Disease",
+      "target_ontology_class": "Sign",
+      "source_semantic_types": [
+        "T047"
+      ],
+      "target_semantic_types": [
+        "T033"
+      ],
+      "candidate_status": "requires_medical_validation",
+      "relation_confidence": null
+    },
+    {
+      "source_id": "C0010357",
+      "source_name": "Cross Reactions",
+      "source_mention": "cross reactivity",
+      "relation": "CAUSED_BY",
+      "target_id": "C0682638",
+      "target_name": "Memory B Cells",
+      "target_mention": "memory B-cells",
+      "evidence_phrase": "results from",
+      "evidence_sentence": "This cross reactivity results from memory B-cells which produce antibodies \ndirected at virion epitopes shared by dengue viruses.",
+      "source_path": "who/9789241547871_eng.pdf",
+      "chunk_id": "317",
+      "sentence_index": 5,
+      "source_linking_score": 0.985835075378418,
+      "target_linking_score": 0.8580523729324341,
+      "source_candidate_rankings": [
+        {
+          "concept_id": "C0010357",
+          "canonical_name": "Cross Reactions",
+          "score": 0.985835075378418,
+          "semantic_types": [
+            "T044"
+          ],
+          "ontology_class": null
+        },
+        {
+          "concept_id": "C0872139",
+          "canonical_name": "cross reactivity immunity",
+          "score": 0.985835075378418,
+          "semantic_types": [
+            "T044"
+          ],
+          "ontology_class": null
+        },
+        {
+          "concept_id": "C1880190",
+          "canonical_name": "Cross Reactivity Medical Device Problem",
+          "score": 0.985835075378418,
+          "semantic_types": [
+            "T033"
+          ],
+          "ontology_class": null
+        }
+      ],
+      "target_candidate_rankings": [
+        {
+          "concept_id": "C0682638",
+          "canonical_name": "Memory B Cells",
+          "score": 0.8580523729324341,
+          "semantic_types": [
+            "T025"
+          ],
+          "ontology_class": null
+        },
+        {
+          "concept_id": "C0682639",
+          "canonical_name": "Memory T Cells",
+          "score": 0.7589382529258728,
+          "semantic_types": [
+            "T025"
+          ],
+          "ontology_class": null
+        },
+        {
+          "concept_id": "C0004561",
+          "canonical_name": "B-Lymphocytes",
+          "score": 0.7160671949386597,
+          "semantic_types": [
+            "T025"
+          ],
+          "ontology_class": null
+        }
+      ],
+      "source_linking_review_flags": [
+        "ambiguous_top_candidates",
+        "missing_ontology_class"
+      ],
+      "target_linking_review_flags": [
+        "missing_ontology_class"
+      ],
+      "source_ontology_class": null,
+      "target_ontology_class": null,
+      "source_semantic_types": [
+        "T044"
+      ],
+      "target_semantic_types": [
+        "T025"
+      ],
+      "candidate_status": "requires_medical_validation",
+      "relation_confidence": null
+    },
+    {
+      "source_id": "C0011311",
+      "source_name": "Dengue Fever",
+      "source_mention": "dengue",
+      "relation": "CAUSED_BY",
+      "target_id": "C0042776",
+      "target_name": "Virus",
+      "target_mention": "viruses",
+      "evidence_phrase": "caused by",
+      "evidence_sentence": "6.2.3 Challenges \nSince dengue is caused by four serologically related viruses, the first major problem \nin developing a dengue vaccine is to develop not just one immunogen but four \nimmunogens that will induce a protective immune response against all four viruses \nsimultaneously.",
+      "source_path": "who/9789241547871_eng.pdf",
+      "chunk_id": "461",
+      "sentence_index": 5,
+      "source_linking_score": 0.9773181676864624,
+      "target_linking_score": 0.9908971190452576,
+      "source_candidate_rankings": [
+        {
+          "concept_id": "C0011311",
+          "canonical_name": "Dengue Fever",
+          "score": 0.9773181676864624,
+          "semantic_types": [
+            "T047"
+          ],
+          "ontology_class": "Disease"
+        },
+        {
+          "concept_id": "C0011315",
+          "canonical_name": "Dengue Virus",
+          "score": 0.7916508316993713,
+          "semantic_types": [
+            "T005"
+          ],
+          "ontology_class": "Pathogen"
+        },
+        {
+          "concept_id": "C0011313",
+          "canonical_name": "Dengue virus, type 1",
+          "score": 0.7608353495597839,
+          "semantic_types": [
+            "T005"
+          ],
+          "ontology_class": null
+        }
+      ],
+      "target_candidate_rankings": [
+        {
+          "concept_id": "C0042776",
+          "canonical_name": "Virus",
+          "score": 0.9908971190452576,
+          "semantic_types": [
+            "T005"
+          ],
+          "ontology_class": "Pathogen"
+        },
+        {
+          "concept_id": "C0521026",
+          "canonical_name": "Viral",
+          "score": 0.9908971190452576,
+          "semantic_types": [
+            "T169"
+          ],
+          "ontology_class": "RiskFactor"
+        },
+        {
+          "concept_id": "C0019378",
+          "canonical_name": "Herpesvirus 1, Cercopithecine",
+          "score": 0.8859618902206421,
+          "semantic_types": [
+            "T005"
+          ],
+          "ontology_class": null
+        }
+      ],
+      "source_linking_review_flags": [
+        "no_automatic_issue_detected"
+      ],
+      "target_linking_review_flags": [
+        "ambiguous_top_candidates"
+      ],
+      "source_ontology_class": "Disease",
+      "target_ontology_class": "Pathogen",
+      "source_semantic_types": [
+        "T047"
+      ],
+      "target_semantic_types": [
+        "T005"
+      ],
+      "candidate_status": "requires_medical_validation",
+      "relation_confidence": null
+    },
+    {
+      "source_id": "C0020965",
+      "source_name": "Active immunity",
+      "source_mention": "protective immunity",
+      "relation": "CAUSED_BY",
+      "target_id": "C3714514",
+      "target_name": "Infection",
+      "target_mention": "infection",
+      "evidence_phrase": "leads to",
+      "evidence_sentence": "It is clear that an infection \nby one dengue virus leads to lifelong protective immunity against the infecting virus, i.e. \nhomotypic immunity.",
+      "source_path": "who/9789241547871_eng.pdf",
+      "chunk_id": "465",
+      "sentence_index": 3,
+      "source_linking_score": 0.772802472114563,
+      "target_linking_score": 0.9619160294532776,
+      "source_candidate_rankings": [
+        {
+          "concept_id": "C0020965",
+          "canonical_name": "Active immunity",
+          "score": 0.772802472114563,
+          "semantic_types": [
+            "T042"
+          ],
+          "ontology_class": null
+        },
+        {
+          "concept_id": "C0020969",
+          "canonical_name": "Immunity, Innate",
+          "score": 0.7052556872367859,
+          "semantic_types": [
+            "T032"
+          ],
+          "ontology_class": null
+        }
+      ],
+      "target_candidate_rankings": [
+        {
+          "concept_id": "C0009450",
+          "canonical_name": "Communicable Diseases",
+          "score": 0.9619160294532776,
+          "semantic_types": [
+            "T047"
+          ],
+          "ontology_class": "Disease"
+        },
+        {
+          "concept_id": "C3714514",
+          "canonical_name": "Infection",
+          "score": 0.9619160294532776,
+          "semantic_types": [
+            "T046"
+          ],
+          "ontology_class": null
+        },
+        {
+          "concept_id": "C0205339",
+          "canonical_name": "Reinfection",
+          "score": 0.8853946328163147,
+          "semantic_types": [
+            "T046"
+          ],
+          "ontology_class": null
+        }
+      ],
+      "source_linking_review_flags": [
+        "low_linking_score_review",
+        "missing_ontology_class"
+      ],
+      "target_linking_review_flags": [
+        "ambiguous_top_candidates",
+        "missing_ontology_class"
+      ],
+      "source_ontology_class": null,
+      "target_ontology_class": null,
+      "source_semantic_types": [
+        "T042"
+      ],
+      "target_semantic_types": [
+        "T046"
+      ],
+      "candidate_status": "requires_medical_validation",
+      "relation_confidence": null
+    }
+  ]
+}

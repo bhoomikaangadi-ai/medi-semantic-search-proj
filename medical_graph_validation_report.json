@@ -1,0 +1,535 @@
+{
+  "project": "Medical Graph RAG",
+  "validation_scope": "Read-only structural and taxonomy validation",
+  "graph_file": "medical_knowledge_graph.json",
+  "schema_file": "ontology_schema.json",
+  "entity_inventory_file": "ontology_entities.json",
+  "statistics": {
+    "total_nodes": 834,
+    "total_edges": 24,
+    "total_findings": 72,
+    "severity_counts": {
+      "REVIEW": 50,
+      "ERROR": 22
+    },
+    "category_counts": {
+      "SEMANTIC_TYPE_CLASS_MISMATCH": 13,
+      "MISSING_SEMANTIC_TYPES": 24,
+      "UNKNOWN_ENTITY_CLASS": 12,
+      "CLASS_NOT_IN_SCHEMA": 1,
+      "UNSUPPORTED_RELATION": 22
+    }
+  },
+  "findings": [
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C3899750",
+      "message": "CNS1 (classification): class 'DiagnosticTest' expects ['T059'], but node has ['T185'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C1336827",
+      "message": "Tropical Disease: class 'GeographicRegion' expects ['T083'], but node has ['T047'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C0041186",
+      "message": "Tropical Medicine: class 'GeographicRegion' expects ['T083'], but node has ['T091'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C0005818",
+      "message": "Blood Platelet Disorders: class 'LaboratoryTest' expects ['T059'], but node has ['T047'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C0005821",
+      "message": "Blood Platelets: class 'LaboratoryTest' expects ['T059'], but node has ['T025'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C0032173",
+      "message": "Platelet Activation: class 'LaboratoryTest' expects ['T059'], but node has ['T042'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C0679429",
+      "message": "platelet dysfunction: class 'LaboratoryTest' expects ['T059'], but node has ['T046'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C0086818",
+      "message": "Platelet Transfusion: class 'LaboratoryTest' expects ['T059'], but node has ['T061'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C0322859",
+      "message": "Aedes aegypti: class 'MosquitoSpecies' expects ['T001'], but node has ['T204'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C0322844",
+      "message": "Aedes albopictus: class 'MosquitoSpecies' expects ['T001'], but node has ['T204'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C0021572",
+      "message": "Insect Repellents: class 'PreventionMethod' expects ['T061'], but node has ['T131'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C2717996",
+      "message": "Mosquito Nets: class 'PreventionMethod' expects ['T061'], but node has ['T074'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "SEMANTIC_TYPE_CLASS_MISMATCH",
+      "item_id": "C0544309",
+      "message": "repellent: class 'PreventionMethod' expects ['T061'], but node has ['T131'].",
+      "recommendation": "Review the entity class against its UMLS semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C1519222",
+      "message": "Security - service: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "UNKNOWN_ENTITY_CLASS",
+      "item_id": "C1519222",
+      "message": "Security - service: ontology class is Unknown.",
+      "recommendation": "Review the UMLS definition and semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C2828008",
+      "message": "Burden: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "UNKNOWN_ENTITY_CLASS",
+      "item_id": "C2828008",
+      "message": "Burden: ontology class is Unknown.",
+      "recommendation": "Review the UMLS definition and semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0026584",
+      "message": "Culicidae: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0012652",
+      "message": "Disease Outbreaks: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "CLASS_NOT_IN_SCHEMA",
+      "item_id": "C0012652",
+      "message": "Disease Outbreaks: class 'EpidemiologicalEvent' is absent from the schema.",
+      "recommendation": "Review the class or formally add it to the ontology schema."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0949236",
+      "message": "Pulse Pressure: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0034019",
+      "message": "public health medicine (field): semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "UNKNOWN_ENTITY_CLASS",
+      "item_id": "C0034019",
+      "message": "public health medicine (field): ontology class is Unknown.",
+      "recommendation": "Review the UMLS definition and semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0043237",
+      "message": "World Health Organization: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "UNKNOWN_ENTITY_CLASS",
+      "item_id": "C0043237",
+      "message": "World Health Organization: ontology class is Unknown.",
+      "recommendation": "Review the UMLS definition and semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0233601",
+      "message": "Spraying behavior: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0013956",
+      "message": "Emergency Situation: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0237834",
+      "message": "Resistance (Psychotherapeutic): semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "UNKNOWN_ENTITY_CLASS",
+      "item_id": "C0237834",
+      "message": "Resistance (Psychotherapeutic): ontology class is Unknown.",
+      "recommendation": "Review the UMLS definition and semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C1326927",
+      "message": "pyrethroid resistance: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0441889",
+      "message": "Levels (qualifier value): semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "UNKNOWN_ENTITY_CLASS",
+      "item_id": "C0441889",
+      "message": "Levels (qualifier value): ontology class is Unknown.",
+      "recommendation": "Review the UMLS definition and semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0030705",
+      "message": "Patients: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0682638",
+      "message": "Memory B Cells: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0010357",
+      "message": "Cross Reactions: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0004793",
+      "message": "Base Sequence: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "UNKNOWN_ENTITY_CLASS",
+      "item_id": "C0004793",
+      "message": "Base Sequence: ontology class is Unknown.",
+      "recommendation": "Review the UMLS definition and semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0205369",
+      "message": "Specific qualifier value: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "UNKNOWN_ENTITY_CLASS",
+      "item_id": "C0205369",
+      "message": "Specific qualifier value: ontology class is Unknown.",
+      "recommendation": "Review the UMLS definition and semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0439164",
+      "message": "Optical density units: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0183400",
+      "message": "Spectrophotometers: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0162337",
+      "message": "Vascular Permeability: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "UNKNOWN_ENTITY_CLASS",
+      "item_id": "C0162337",
+      "message": "Vascular Permeability: ontology class is Unknown.",
+      "recommendation": "Review the UMLS definition and semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0546884",
+      "message": "Hypovolemia: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "UNKNOWN_ENTITY_CLASS",
+      "item_id": "C0546884",
+      "message": "Hypovolemia: ontology class is Unknown.",
+      "recommendation": "Review the UMLS definition and semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0950580",
+      "message": "sentinel: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "UNKNOWN_ENTITY_CLASS",
+      "item_id": "C0950580",
+      "message": "sentinel: ontology class is Unknown.",
+      "recommendation": "Review the UMLS definition and semantic types."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0020965",
+      "message": "Active immunity: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "MISSING_SEMANTIC_TYPES",
+      "item_id": "C0014507",
+      "message": "Epidemiology: semantic types are missing.",
+      "recommendation": "Recover UMLS metadata using the CUI."
+    },
+    {
+      "severity": "REVIEW",
+      "category": "UNKNOWN_ENTITY_CLASS",
+      "item_id": "C0014507",
+      "message": "Epidemiology: ontology class is Unknown.",
+      "recommendation": "Review the UMLS definition and semantic types."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0332453|CAUSES|C1519222",
+      "message": "Relationship type 'CAUSES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0011311|CAUSES|C2828008",
+      "message": "Relationship type 'CAUSES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0026584|FOLLOWED_BY|C0012652",
+      "message": "Relationship type 'FOLLOWED_BY' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0011311|OCCURS_IN_REGION|C0041703",
+      "message": "Relationship type 'OCCURS_IN_REGION' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0949236|INDICATES|C0205082",
+      "message": "Relationship type 'INDICATES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0034019|ASSOCIATED_WITH|C0043237",
+      "message": "Relationship type 'ASSOCIATED_WITH' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0233601|RECOMMENDED_FOR|C0013956",
+      "message": "Relationship type 'RECOMMENDED_FOR' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0441889|CAUSES|C0442808",
+      "message": "Relationship type 'CAUSES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0003241|DETECTED_BY|C0020852",
+      "message": "Relationship type 'DETECTED_BY' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0008055|CAUSES|C0015967",
+      "message": "Relationship type 'CAUSES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0682638|CAUSES|C0010357",
+      "message": "Relationship type 'CAUSES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0204727|FOLLOWED_BY|C0079603",
+      "message": "Relationship type 'FOLLOWED_BY' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0004793|CAUSES|C0205369",
+      "message": "Relationship type 'CAUSES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0439164|DETECTED_BY|C0183400",
+      "message": "Relationship type 'DETECTED_BY' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C1446409|DETECTED_BY|C0011315",
+      "message": "Relationship type 'DETECTED_BY' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0162337|CAUSES|C0546884",
+      "message": "Relationship type 'CAUSES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0950580|INDICATES|C0039593",
+      "message": "Relationship type 'INDICATES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0205263|CAUSES|C0231239",
+      "message": "Relationship type 'CAUSES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0205473|CAUSES|C0011311",
+      "message": "Relationship type 'CAUSES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0011315|AFFECTS_BODY_SYSTEM|C0026584",
+      "message": "Relationship type 'AFFECTS_BODY_SYSTEM' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0011315|CAUSES|C0020965",
+      "message": "Relationship type 'CAUSES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    },
+    {
+      "severity": "ERROR",
+      "category": "UNSUPPORTED_RELATION",
+      "item_id": "C0014507|CAUSES|C0002454",
+      "message": "Relationship type 'CAUSES' is absent from ontology_schema.json.",
+      "recommendation": "Review the relation and standardize it against the canonical schema."
+    }
+  ],
+  "limitations": [
+    "This validator does not establish medical truth.",
+    "Relationship direction requires semantic and evidence review.",
+    "Missing UMLS semantic types require metadata recovery.",
+    "Passing structural validation does not imply clinical approval."
+  ]
+}

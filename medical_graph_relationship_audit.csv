@@ -1,0 +1,97 @@
+﻿edge_id,source_cui,source_name,source_class,relation,target_cui,target_name,target_class,phrase,sentence,chunk_id,confidence
+C0332453|CAUSES|C1519222,C0332453,Disruption,RiskFactor,CAUSES,C1519222,Security - service,Unknown,due to,"Of particular signifi cance is the 2005 World Health Assembly 
+resolution WHA58.3 on the revision of the International Health Regulations (IHR) (3), 
+which includes dengue as an example of a disease that may constitute a public health 
+emergency of international concern with implications for health security due to disruption 
+and rapid epidemic spread beyond national borders.",25,0.7495627999305725
+C0332453|CAUSES|C1519222,C0332453,Disruption,RiskFactor,CAUSES,C1519222,Security - service,Unknown,due to,"of a disease that may constitute a public health 
+emergency of international concern with implications for health security due to disruption 
+and rapid epidemic spread beyond national borders.",26,0.7495627999305725
+C0011311|CAUSES|C2828008,C0011311,Dengue Fever,Disease,CAUSES,C2828008,Burden,Unknown,due to,"e worldwide live in 
+member states of the WHO South-East Asia Region and Western Pacific Region, which 
+bear nearly 75% of the current global disease burden due to dengue.",28,0.960345983505249
+C0011311|CAUSES|C2828008,C0011311,Dengue Fever,Disease,CAUSES,C2828008,Burden,Unknown,due to,"Available data from South-East Asia is largely derived from hospitalized cases among 
+children but the burden due to uncomplicated dengue fever is also considerable.",57,0.960345983505249
+C0026584|FOLLOWED_BY|C0012652,C0026584,Culicidae,MosquitoSpecies,FOLLOWED_BY,C0012652,Disease Outbreaks,EpidemiologicalEvent,followed by,"However, vector surveillance and control measures were not sustained 
+and there were subsequent reinfestations of the mosquito, followed by outbreaks in the 
+Caribbean, and in Central and South America (7).",36,0.9661810994148254
+C0011311|OCCURS_IN_REGION|C0041703,C0011311,Dengue Fever,Disease,OCCURS_IN_REGION,C0041703,United States,GeographicRegion,reported in,"From 2001 to 2007, 796 cases of dengue were reported in the United 
+States, the majority imported.",40,0.9773181676864624
+C0949236|INDICATES|C0205082,C0949236,Pulse Pressure,Sign,INDICATES,C0205082,Severe (severity modifier),Sign,may indicate,"In adults, the pulse pressure of ≤ 20 mm Hg may indicate a more severe shock.",101,0.9658954739570618
+C0034019|ASSOCIATED_WITH|C0043237,C0034019,public health medicine (field),Unknown,ASSOCIATED_WITH,C0043237,World Health Organization,Unknown,linked to,"mg/L U
+ Spinosad DT, GR, SC 0.1-0.5 U
+a WHO recommendations on the use of pesticides in public health are valid only if linked to WHO specifications for their quality 
+ control.",215,0.9765130877494812
+C0233601|RECOMMENDED_FOR|C0013956,C0233601,Spraying behavior,PreventionMethod,RECOMMENDED_FOR,C0013956,Emergency Situation,Complication,recommended for,"3.2.3.2 Space sprays and their application 
+Space spraying is recommended for control only in emergency situations to suppress 
+an ongoing epidemic or to prevent an incipient one.",216,0.9407753348350525
+C0237834|HAS_RISK_FACTOR|C1326927,C0237834,Resistance (Psychotherapeutic),Unknown,HAS_RISK_FACTOR,C1326927,pyrethroid resistance,RiskFactor,predispose to,"Also, 
+DDT resistance may predispose to pyrethroid resistance, since both insecticides have 
+the same target site (the voltage gated sodium channel) and both have been associated 
+with mutations in the kdr gene in Ae.",233,0.9818795919418335
+C0441889|CAUSES|C0442808,C0441889,Levels (qualifier value),Unknown,CAUSES,C0442808,Increasing (qualifier value),RiskFactor,causes,"Little attention has been given to creating and sustaining a dialogue 
+at policy level in order to address the underlying causes of increasing availability of 
+vector larval habitats, such as ineffective refuse disposal services or an inconsistent 
+or poor-quality water supply.",267,0.9791039228439331
+C0003241|DETECTED_BY|C0020852,C0003241,Antibodies,Medication,DETECTED_BY,C0020852,immunoglobulin G,Medication,measured by,"A four-fold or greater increase in antibody levels measured by IgG ELISA or by 
+haemagglutinatio",311,0.74710613489151
+C0003241|DETECTED_BY|C0020852,C0003241,Antibodies,Medication,DETECTED_BY,C0020852,immunoglobulin G,Medication,measured by,"A four-fold or greater increase in antibody levels measured by IgG ELISA or by 
+haemagglutination inhibition (HI) test in paired sera indicates an acute or recent flavivirus 
+infection.",312,0.74710613489151
+C0008055|CAUSES|C0015967,C0008055,Chikungunya Fever,Disease,CAUSES,C0015967,Fever,Symptom,causes,"These 
+include yellow fever, Japanese encephalitis, St Louis encephalitis, Zika, and West 
+Nile, alphaviruses (such as Sinbis and chikungunya), and other causes of fever 
+such as malaria, leptospirosis, typhoid, Rickettsial diseases (Rickettsia",312,0.9616571664810181
+C0030705|HAS_SYMPTOM|C0015967,C0030705,Patients,PatientGroup,HAS_SYMPTOM,C0015967,Fever,Symptom,presenting with,"4.2.2 Outbreak investigations
+During outbreaks some patients may be seen presenting with fever with or without rash 
+during the acute illness stage; some others may present with signs of plasma leakage or 
+shock, and others with signs of haemorrhages, while still others may be observed during 
+the convalescent phase.",314,0.9616571664810181
+C0682638|CAUSES|C0010357,C0682638,Memory B Cells,BodySystem,CAUSES,C0010357,Cross Reactions,Sign,results from,"This cross reactivity results from memory B-cells which produce antibodies 
+directed at virion epitopes shared by dengue viruses.",317,0.8580523729324341
+C0682638|CAUSES|C0010357,C0682638,Memory B Cells,BodySystem,CAUSES,C0010357,Cross Reactions,Sign,results from,"This cross reactivity results from memory B-cells which produce antibodies 
+directed at virion epitopes shared by dengue viruses.",318,0.8580523729324341
+C0204727|FOLLOWED_BY|C0079603,C0204727,Isolation procedure,Treatment,FOLLOWED_BY,C0079603,Immunofluorescence assay,LaboratoryTest,followed by,"Virus 
+isolation followed by an immunofluorescence assay for confirm",324,0.9708646535873413
+C0204727|FOLLOWED_BY|C0079603,C0204727,Isolation procedure,Treatment,FOLLOWED_BY,C0079603,Immunofluorescence assay,LaboratoryTest,followed by,"Virus 
+isolation followed by an immunofluorescence assay for confirmation generally requires 
+1–2 weeks and is possible only if the specimen is properly transported and stored to 
+preserve the viability of the virus in it.",325,0.9708646535873413
+C0004793|CAUSES|C0205369,C0004793,Base Sequence,Unknown,CAUSES,C0205369,Specific qualifier value,Unknown,due to,"The 
+TaqMan real-time PCR is highly specific due to the sequenc",331,0.8386964201927185
+C0439164|DETECTED_BY|C0183400,C0439164,Optical density units,LaboratoryTest,DETECTED_BY,C0183400,Spectrophotometers,LaboratoryTest,measured by,"The optical 
+density is measured by spectrophotometer.",337,0.9773805141448975
+C1446409|DETECTED_BY|C0011315,C1446409,Positive,Sign,DETECTED_BY,C0011315,Dengue Virus,Pathogen,measured by,"However, ratios may vary between laboratories, thus indicating the need for 
+better standardization of test performance (8).
+4.3.4.4 IgA
+Positive detection for serum anti-dengue IgA as measured by anti-dengue virus IgA 
+capture ELISA (AAC-ELISA) often occurs one day after that for IgM. The IgA titre peaks 
+around day 8 after onset of fever and decreases rapidly until it is undetectable by day 
+40.",342,0.7514214515686035
+C0162337|CAUSES|C0546884,C0162337,Vascular Permeability,Unknown,CAUSES,C0546884,Hypovolemia,Unknown,due to,"Haemoconcentration, as estimated by an increase in haematocrit of 20% or more 
+compared with convalescent values, is suggestive of hypovolaemia due to vascular 
+permeability and plasma leakage.",345,0.9760708808898926
+C0162337|CAUSES|C0546884,C0162337,Vascular Permeability,Unknown,CAUSES,C0546884,Hypovolemia,Unknown,due to,"red with convalescent values, is suggestive of hypovolaemia due to vascular 
+permeability and plasma leakage.",346,0.9760708808898926
+C0950580|INDICATES|C0039593,C0950580,sentinel,Unknown,INDICATES,C0039593,Testing,RiskFactor,suggests,"Sentinel surveillance may also be 
+used to detect a “first case” (as the word “sentinel” suggests), such as testing for dengue 
+in a neurology ward to detect cases of dengue-related neurological disease, or post-
+mortem testing for dengue-related deaths.",378,0.9837609529495239
+C0205263|CAUSES|C0231239,C0205263,Induce (action),RiskFactor,CAUSES,C0231239,Fluctuation,Symptom,caused by,"Tyre larvitraps 
+differ functionally from ovitraps in that water level fluctuations caused by rainfall induce the 
+hatching of eggs, and it is the larvae that are counted rather than the eggs deposited on 
+the inner surfaces of the trap.",403,0.9694300293922424
+C0205473|CAUSES|C0011311,C0205473,Serologic,RiskFactor,CAUSES,C0011311,Dengue Fever,Disease,caused by,"6.2.3 Challenges 
+Since dengue is caused by four serologically related viruses, the first major problem 
+in developing a dengue vaccine is to develop not just one immunogen but four 
+immunogens that will induce a protective immune response against all four viruses 
+simultaneously.",461,0.8514294624328613
+C0011315|AFFECTS_BODY_SYSTEM|C0026584,C0011315,Dengue Virus,Pathogen,AFFECTS_BODY_SYSTEM,C0026584,Culicidae,MosquitoSpecies,involves,"The dengue viruses are arboviruses whose normal transmission cycle involves mosquitoes 
+(most commonly Ae. aegypti and Ae. albopictus) with humans as the vertebrate host, 
+without relying on other animal reservoirs.",463,0.9709064364433289
+C0011315|CAUSES|C0020965,C0011315,Dengue Virus,Pathogen,CAUSES,C0020965,Active immunity,BodySystem,leads to,"It is clear that an infection 
+by one dengue virus leads to lifelong protective immunity against the infecting virus, i.e. 
+homotypic immunity.",465,0.772802472114563
+C0014507|CAUSES|C0002454,C0014507,Epidemiology,Unknown,CAUSES,C0002454,Americas,GeographicRegion,due to,"Trials need to take place in multiple countries 
+– particularly in both Asia and the Americas – due to the distinct epidemiological 
+characteristics and the viruses circulating in each region.",469,0.9678532481193542

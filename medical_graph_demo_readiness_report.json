@@ -1,0 +1,30 @@
+{
+  "graph_file": "medical_knowledge_graph_normalized_preview.json",
+  "canonical_schema_file": "ontology_schema.json",
+  "total_nodes": 834,
+  "total_edges": 6,
+  "checks": {
+    "all_relationship_types_supported": true,
+    "all_edge_endpoints_exist": true,
+    "all_edges_have_evidence": true,
+    "all_edges_marked_unvalidated": true,
+    "all_recovered_nodes_have_umls_metadata": true,
+    "all_recovered_classifications_unapproved": true
+  },
+  "passed_checks": 6,
+  "total_checks": 6,
+  "unsupported_relationships": {},
+  "missing_endpoint_edge_ids": [],
+  "missing_evidence_edge_ids": [],
+  "node_classes_not_in_schema": {
+    "Unknown": 12,
+    "EpidemiologicalEvent": 1
+  },
+  "relation_counts": {
+    "CAUSED_BY": 3,
+    "OCCURS_IN": 1,
+    "HAS_SYMPTOM": 1,
+    "TRANSMITTED_BY": 1
+  },
+  "production_warning": "This graph is a demonstration preview. Relationships are unvalidated candidates and recovered-node classifications remain unapproved."
+}

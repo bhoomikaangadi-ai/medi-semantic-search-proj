@@ -1,0 +1,479 @@
+{
+  "description": "Read-only UMLS metadata recovery report for recovered graph nodes.",
+  "source_graph": "medical_knowledge_graph.json",
+  "total_recovered_nodes": 24,
+  "umls_matches": 24,
+  "umls_missing": 0,
+  "results": [
+    {
+      "cui": "C1519222",
+      "graph_name": "Security - service",
+      "umls_found": true,
+      "umls_canonical_name": "Security - service",
+      "umls_semantic_types": [
+        "T077"
+      ],
+      "umls_definition": "Services provided to prevent, deter, detect and/or document crime, fire, disorder or violations of company rules.",
+      "umls_aliases": [
+        "Security",
+        "Secure"
+      ]
+    },
+    {
+      "cui": "C2828008",
+      "graph_name": "Burden",
+      "umls_found": true,
+      "umls_canonical_name": "Burden",
+      "umls_semantic_types": [
+        "T078"
+      ],
+      "umls_definition": "The quantity of something that is borne or carried by an individual or population.",
+      "umls_aliases": []
+    },
+    {
+      "cui": "C0026584",
+      "graph_name": "Culicidae",
+      "umls_found": true,
+      "umls_canonical_name": "Culicidae",
+      "umls_semantic_types": [
+        "T204"
+      ],
+      "umls_definition": "A family of the order DIPTERA that comprises the mosquitoes. The larval stages are aquatic, and the adults can be recognized by the characteristic WINGS, ANIMAL venation, the scales along the wing veins, and the long proboscis. Many species are of particular medical importance.",
+      "umls_aliases": [
+        "Mosquitos",
+        "culicidae",
+        "Mosquito",
+        "mosquito",
+        "Family Culicidae (organism)",
+        "FAMILY CULICIDAE - MOSQUITOS",
+        "Family Culicidae",
+        "Culicidae",
+        "Mosquito, NOS",
+        "mosquitoe",
+        "mosquitos",
+        "Mosquitoes"
+      ]
+    },
+    {
+      "cui": "C0012652",
+      "graph_name": "Disease Outbreaks",
+      "umls_found": true,
+      "umls_canonical_name": "Disease Outbreaks",
+      "umls_semantic_types": [
+        "T067"
+      ],
+      "umls_definition": "Sudden increase in the incidence of a disease. The concept includes EPIDEMICS and PANDEMICS.",
+      "umls_aliases": [
+        "disease outbreaks",
+        "Disease outbreak",
+        "Outbreak, Disease",
+        "Infectious Disease Outbreak",
+        "Disease Outbreaks",
+        "Infectious Disease Outbreaks",
+        "disease outbreak",
+        "Disease Outbreak, Infectious",
+        "outbreak",
+        "Disease Outbreak",
+        "outbreaks",
+        "Outbreaks",
+        "ActClassOutbreak2",
+        "diseases outbreak",
+        "Outbreak, Infectious Disease",
+        "Outbreaks, Infectious Disease",
+        "Disease outbreak (event)",
+        "Outbreaks, Disease",
+        "Disease Outbreaks, Infectious"
+      ]
+    },
+    {
+      "cui": "C0949236",
+      "graph_name": "Pulse Pressure",
+      "umls_found": true,
+      "umls_canonical_name": "Pulse Pressure",
+      "umls_semantic_types": [
+        "T040"
+      ],
+      "umls_definition": "The force of a heart contraction measured by the difference between the diastolic and systolic blood pressure measurements.",
+      "umls_aliases": [
+        "pressures pulse",
+        "pulse pressure",
+        "pressure pulse",
+        "Pressure, Pulse",
+        "Pulse Pressure"
+      ]
+    },
+    {
+      "cui": "C0034019",
+      "graph_name": "public health medicine (field)",
+      "umls_found": true,
+      "umls_canonical_name": "public health medicine (field)",
+      "umls_semantic_types": [
+        "T091"
+      ],
+      "umls_definition": "Branch of medicine concerned with the prevention and control of disease and disability, and the promotion of physical and mental health of the population on the international, national, state, or municipal level.",
+      "umls_aliases": [
+        "PUBLICHEALTH",
+        "Community Health",
+        "Public health",
+        "public health medicine (field)",
+        "field of public health medicine",
+        "Public Health",
+        "public health",
+        "Health, Public",
+        "Health, Community"
+      ]
+    },
+    {
+      "cui": "C0043237",
+      "graph_name": "World Health Organization",
+      "umls_found": true,
+      "umls_canonical_name": "World Health Organization",
+      "umls_semantic_types": [
+        "T093"
+      ],
+      "umls_definition": "A specialized agency of the United Nations designed as a coordinating authority on international health work; its aim is to promote the attainment of the highest possible level of health by all peoples.",
+      "umls_aliases": [
+        "Organization, World Health",
+        "World Health Organization",
+        "World Health Organization (WHO)",
+        "world health organization",
+        "WHO"
+      ]
+    },
+    {
+      "cui": "C0233601",
+      "graph_name": "Spraying behavior",
+      "umls_found": true,
+      "umls_canonical_name": "Spraying behavior",
+      "umls_semantic_types": [
+        "T048"
+      ],
+      "umls_definition": "The technique of administration of a pharmaceutical product by atomizing or otherwise dissipating it into a fine dispersion of particles in air, directing it such that it comes into contact with the affected area.",
+      "umls_aliases": [
+        "sprayed",
+        "Spraying",
+        "Spraying Method of Administration",
+        "sprays",
+        "spraying"
+      ]
+    },
+    {
+      "cui": "C0013956",
+      "graph_name": "Emergency Situation",
+      "umls_found": true,
+      "umls_canonical_name": "Emergency Situation",
+      "umls_semantic_types": [
+        "T067"
+      ],
+      "umls_definition": "A sudden unforeseen crisis that requires immediate action.",
+      "umls_aliases": [
+        "emergencies",
+        "Emergency situation",
+        "emergency situations",
+        "Emergency Situation",
+        "emergency",
+        "Emergency",
+        "emergency situation"
+      ]
+    },
+    {
+      "cui": "C0237834",
+      "graph_name": "Resistance (Psychotherapeutic)",
+      "umls_found": true,
+      "umls_canonical_name": "Resistance (Psychotherapeutic)",
+      "umls_semantic_types": [
+        "T041"
+      ],
+      "umls_definition": "",
+      "umls_aliases": [
+        "resistance [psychology]",
+        "psychological resistance",
+        "Resistance"
+      ]
+    },
+    {
+      "cui": "C1326927",
+      "graph_name": "pyrethroid resistance",
+      "umls_found": true,
+      "umls_canonical_name": "pyrethroid resistance",
+      "umls_semantic_types": [
+        "T043"
+      ],
+      "umls_definition": "OBSOLETE. (Was not defined before being made obsolete). [GOC:go_curators]",
+      "umls_aliases": []
+    },
+    {
+      "cui": "C0441889",
+      "graph_name": "Levels (qualifier value)",
+      "umls_found": true,
+      "umls_canonical_name": "Levels (qualifier value)",
+      "umls_semantic_types": [
+        "T080"
+      ],
+      "umls_definition": "A position on a scale measuring intensity, quality, or amount.",
+      "umls_aliases": [
+        "Level",
+        "Levels",
+        "levels",
+        "Degree",
+        "Levels (qualifier value)"
+      ]
+    },
+    {
+      "cui": "C0030705",
+      "graph_name": "Patients",
+      "umls_found": true,
+      "umls_canonical_name": "Patients",
+      "umls_semantic_types": [
+        "T101"
+      ],
+      "umls_definition": "Individuals participating in the health care system for the purpose of receiving therapeutic, diagnostic, or preventive procedures.",
+      "umls_aliases": [
+        "patients",
+        "patient",
+        "Patient",
+        "Patient (person)",
+        "*^patient",
+        "^Patient",
+        "Patients"
+      ]
+    },
+    {
+      "cui": "C0682638",
+      "graph_name": "Memory B Cells",
+      "umls_found": true,
+      "umls_canonical_name": "Memory B Cells",
+      "umls_semantic_types": [
+        "T025"
+      ],
+      "umls_definition": "A subset of activated B cells generated in response to primary immune challenge or immunization which are capable of giving rise to antibody-secreting cells upon re-challenge (see IMMUNOLOGIC MEMORY). Memory B cells feature many discrete properties indicative of differentiation through ISOTYPE SWITCHING and/or IMMUNOGLOBULIN SOMATIC HYPERMUTATION for rapid and robust recall of specific antibody responses.",
+      "umls_aliases": [
+        "Memory B-Lymphocyte",
+        "Memory B Cell",
+        "memory b cell",
+        "B-Lymphocyte, Memory",
+        "Memory B-Lymphocytes",
+        "b cells memory",
+        "Memory B-Cell",
+        "B-Lymphocytes, Memory",
+        "B memory cell",
+        "Memory B Lymphocyte",
+        "Memory B Lymphocytes",
+        "B Cell, Memory"
+      ]
+    },
+    {
+      "cui": "C0010357",
+      "graph_name": "Cross Reactions",
+      "umls_found": true,
+      "umls_canonical_name": "Cross Reactions",
+      "umls_semantic_types": [
+        "T044"
+      ],
+      "umls_definition": "Serological reactions in which an antiserum against one antigen reacts with a non-identical but closely related antigen.",
+      "umls_aliases": [
+        "Crosstalk",
+        "cross reactions",
+        "Cross Reactions",
+        "Cross Reaction",
+        "Reactions, Cross",
+        "Reaction, Cross",
+        "Cross Reactivity",
+        "Cross-reactive",
+        "Cross-reaction",
+        "cross reaction"
+      ]
+    },
+    {
+      "cui": "C0004793",
+      "graph_name": "Base Sequence",
+      "umls_found": true,
+      "umls_canonical_name": "Base Sequence",
+      "umls_semantic_types": [
+        "T086"
+      ],
+      "umls_definition": "The sequence of PURINES and PYRIMIDINES in nucleic acids and polynucleotides. It is also called nucleotide sequence.",
+      "umls_aliases": [
+        "nucleic acid sequencing",
+        "Nucleotide Sequences",
+        "Sequence",
+        "Sequences, Nucleotide",
+        "Base sequence",
+        "nucleic acid sequence",
+        "Seq",
+        "Base Sequence",
+        "Base Sequences",
+        "Sequence, Base",
+        "nucleotide sequences",
+        "Sequence, Nucleotide",
+        "nucleotide sequenc",
+        "nucleotide sequence",
+        "Sequences, Base",
+        "base sequence",
+        "Nucleotide sequence",
+        "nucleotide sequencing",
+        "Base sequence (finding)",
+        "Nucleotide Sequence"
+      ]
+    },
+    {
+      "cui": "C0205369",
+      "graph_name": "Specific qualifier value",
+      "umls_found": true,
+      "umls_canonical_name": "Specific qualifier value",
+      "umls_semantic_types": [
+        "T080"
+      ],
+      "umls_definition": "Clearly and explicitly stated.",
+      "umls_aliases": [
+        "Specified",
+        "Specific (qualifier value)",
+        "specific",
+        "Specific",
+        "specified"
+      ]
+    },
+    {
+      "cui": "C0439164",
+      "graph_name": "Optical density units",
+      "umls_found": true,
+      "umls_canonical_name": "Optical density units",
+      "umls_semantic_types": [
+        "T081"
+      ],
+      "umls_definition": "An indication of the type of unit of measure being used to express an optical density of a substance.",
+      "umls_aliases": [
+        "OD",
+        "Optical Density",
+        "Unit of Optical Density",
+        "Optical density (OD) units",
+        "Optical density",
+        "optical density units",
+        "OD units",
+        "Optical density units",
+        "Optical density units (qualifier value)"
+      ]
+    },
+    {
+      "cui": "C0183400",
+      "graph_name": "Spectrophotometers",
+      "umls_found": true,
+      "umls_canonical_name": "Spectrophotometers",
+      "umls_semantic_types": [
+        "T074"
+      ],
+      "umls_definition": "A photometer that measures the intensity of light as a function of wavelength.",
+      "umls_aliases": [
+        "Spectrophotometer",
+        "spectrophotometer",
+        "spectrophotometers"
+      ]
+    },
+    {
+      "cui": "C0162337",
+      "graph_name": "Vascular Permeability",
+      "umls_found": true,
+      "umls_canonical_name": "Vascular Permeability",
+      "umls_semantic_types": [
+        "T042"
+      ],
+      "umls_definition": "",
+      "umls_aliases": [
+        "Vascular Permeabilities",
+        "Blood vessel permeability, NOS",
+        "Permeabilities, Vascular",
+        "Permeability, Vascular",
+        "vascular permeability",
+        "Blood vessel permeability",
+        "Blood vessel permeability (observable entity)",
+        "Vascular permeability, NOS",
+        "Vascular permeability"
+      ]
+    },
+    {
+      "cui": "C0546884",
+      "graph_name": "Hypovolemia",
+      "umls_found": true,
+      "umls_canonical_name": "Hypovolemia",
+      "umls_semantic_types": [
+        "T033"
+      ],
+      "umls_definition": "An abnormally low volume of blood circulating through the body. It may result in hypovolemic shock (see SHOCK).",
+      "umls_aliases": [
+        "Depletion of volume of plasma or extracellular fluid",
+        "OLIGEMIA",
+        "HYPOVOLAEMIA",
+        "fluid volume deficit",
+        "Fluid volume depletion",
+        "Fluid Volume Deficit",
+        "Hypovolaemia",
+        "Fluid volume deficit",
+        "Depleted blood volume",
+        "Hypovolemia (finding)",
+        "HYPOVOLEMIA",
+        "volume depletion disorder",
+        "hypovolemia",
+        "Volume depletion",
+        "Hypovolemia",
+        "volume depletion",
+        "deficit fluid volume",
+        "oligemia",
+        "depletion volume",
+        "Hypovolemias",
+        "hypovolaemia",
+        "Volume depletion, unspecified"
+      ]
+    },
+    {
+      "cui": "C0950580",
+      "graph_name": "sentinel",
+      "umls_found": true,
+      "umls_canonical_name": "sentinel",
+      "umls_semantic_types": [
+        "T109",
+        "T131"
+      ],
+      "umls_definition": "",
+      "umls_aliases": [
+        "sentinels"
+      ]
+    },
+    {
+      "cui": "C0020965",
+      "graph_name": "Active immunity",
+      "umls_found": true,
+      "umls_canonical_name": "Active immunity",
+      "umls_semantic_types": [
+        "T042"
+      ],
+      "umls_definition": "Resistance to a disease agent resulting from the production of specific antibodies by the host, either after exposure to the disease or after vaccination.",
+      "umls_aliases": [
+        "Active immunity",
+        "Active immunity, function (observable entity)",
+        "Immunities, Active",
+        "active immunity",
+        "Immunity, Active",
+        "Active immunity, function",
+        "Active Immunities",
+        "Active Immunity"
+      ]
+    },
+    {
+      "cui": "C0014507",
+      "graph_name": "Epidemiology",
+      "umls_found": true,
+      "umls_canonical_name": "Epidemiology",
+      "umls_semantic_types": [
+        "T091"
+      ],
+      "umls_definition": "Field concerned with the determination of causes, incidence, and characteristic behavior of disease outbreaks affecting human populations. It includes the interrelationships of host, agent, and environment as related to the distribution and control of disease.",
+      "umls_aliases": [
+        "Epidemiology",
+        "epidemiology (field)",
+        "Epidemiologic",
+        "Epidemiological",
+        "epidemiology"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+﻿edge_id,source,original_relation,target,decision,proposed_relation,reason,evidence_count,evidence
+C0332453|CAUSES|C1519222,Disruption,CAUSES,Security - service,REJECT,,"Incorrect endpoint; sentence describes public-health security, not a security service caused by disruption.",2,"Of particular signifi cance is the 2005 World Health Assembly 
+resolution WHA58.3 on the revision of the International Health Regulations (IHR) (3), 
+which includes dengue as an example of a disease that may constitute a public health 
+emergency of international concern with implications for health security due to disruption 
+and rapid epidemic spread beyond national borders. || of a disease that may constitute a public health 
+emergency of international concern with implications for health security due to disruption 
+and rapid epidemic spread beyond national borders."
+C0011311|CAUSES|C2828008,Dengue Fever,CAUSES,Burden,MAP_REVERSE,CAUSED_BY,Disease burden due to dengue; reverse endpoints to express burden caused by dengue.,2,"e worldwide live in 
+member states of the WHO South-East Asia Region and Western Pacific Region, which 
+bear nearly 75% of the current global disease burden due to dengue. || Available data from South-East Asia is largely derived from hospitalized cases among 
+children but the burden due to uncomplicated dengue fever is also considerable."
+C0026584|FOLLOWED_BY|C0012652,Culicidae,FOLLOWED_BY,Disease Outbreaks,REJECT_ENDPOINT,,Evidence says mosquito reinfestations were followed by outbreaks; reinfestation is missing as the source entity.,1,"However, vector surveillance and control measures were not sustained 
+and there were subsequent reinfestations of the mosquito, followed by outbreaks in the 
+Caribbean, and in Central and South America (7)."
+C0011311|OCCURS_IN_REGION|C0041703,Dengue Fever,OCCURS_IN_REGION,United States,MAP,OCCURS_IN,Reported dengue cases in the United States; compatible with schema OCCURS_IN.,1,"From 2001 to 2007, 796 cases of dengue were reported in the United 
+States, the majority imported."
+C0949236|INDICATES|C0205082,Pulse Pressure,INDICATES,Severe (severity modifier),REJECT_ENDPOINT,,"Severe is a modifier in the sentence, not a properly linked clinical outcome entity.",1,"In adults, the pulse pressure of ≤ 20 mm Hg may indicate a more severe shock."
+C0034019|ASSOCIATED_WITH|C0043237,public health medicine (field),ASSOCIATED_WITH,World Health Organization,REJECT_EVIDENCE,,"Evidence concerns WHO pesticide recommendations and specifications, not a relationship between the two linked entities.",1,"mg/L U
+ Spinosad DT, GR, SC 0.1-0.5 U
+a WHO recommendations on the use of pesticides in public health are valid only if linked to WHO specifications for their quality 
+ control."
+C0233601|RECOMMENDED_FOR|C0013956,Spraying behavior,RECOMMENDED_FOR,Emergency Situation,REVIEW_RELATION,,"Evidence supports a recommendation for emergency vector control, but the relation is absent from the canonical schema.",1,"3.2.3.2 Space sprays and their application 
+Space spraying is recommended for control only in emergency situations to suppress 
+an ongoing epidemic or to prevent an incipient one."
+C0237834|HAS_RISK_FACTOR|C1326927,Resistance (Psychotherapeutic),HAS_RISK_FACTOR,pyrethroid resistance,REJECT_ENDPOINT,,Source CUI is psychotherapeutic resistance; evidence refers to DDT resistance.,1,"Also, 
+DDT resistance may predispose to pyrethroid resistance, since both insecticides have 
+the same target site (the voltage gated sodium channel) and both have been associated 
+with mutations in the kdr gene in Ae."
+C0441889|CAUSES|C0442808,Levels (qualifier value),CAUSES,Increasing (qualifier value),REJECT_ENDPOINT,,Both endpoints are generic qualifier concepts and do not represent the causal entities described.,1,"Little attention has been given to creating and sustaining a dialogue 
+at policy level in order to address the underlying causes of increasing availability of 
+vector larval habitats, such as ineffective refuse disposal services or an inconsistent 
+or poor-quality water supply."
+C0003241|DETECTED_BY|C0020852,Antibodies,DETECTED_BY,immunoglobulin G,REJECT_ENDPOINT,,"IgG is an antibody class/analyte, not the IgG ELISA test.",2,"A four-fold or greater increase in antibody levels measured by IgG ELISA or by 
+haemagglutinatio || A four-fold or greater increase in antibody levels measured by IgG ELISA or by 
+haemagglutination inhibition (HI) test in paired sera indicates an acute or recent flavivirus 
+infection."
+C0008055|CAUSES|C0015967,Chikungunya Fever,CAUSES,Fever,REVIEW_KEEP,CAUSES,Potentially valid disease-to-symptom relationship; confirm against the complete source context.,1,"These 
+include yellow fever, Japanese encephalitis, St Louis encephalitis, Zika, and West 
+Nile, alphaviruses (such as Sinbis and chikungunya), and other causes of fever 
+such as malaria, leptospirosis, typhoid, Rickettsial diseases (Rickettsia"
+C0030705|HAS_SYMPTOM|C0015967,Patients,HAS_SYMPTOM,Fever,KEEP,HAS_SYMPTOM,Evidence explicitly describes patients presenting with fever; review Patient versus PatientGroup classification separately.,1,"4.2.2 Outbreak investigations
+During outbreaks some patients may be seen presenting with fever with or without rash 
+during the acute illness stage; some others may present with signs of plasma leakage or 
+shock, and others with signs of haemorrhages, while still others may be observed during 
+the convalescent phase."
+C0682638|CAUSES|C0010357,Memory B Cells,CAUSES,Cross Reactions,MAP_REVERSE,CAUSED_BY,Cross-reactivity results from memory B cells; reverse endpoints to express the effect caused by the cells.,2,"This cross reactivity results from memory B-cells which produce antibodies 
+directed at virion epitopes shared by dengue viruses. || This cross reactivity results from memory B-cells which produce antibodies 
+directed at virion epitopes shared by dengue viruses."
+C0204727|FOLLOWED_BY|C0079603,Isolation procedure,FOLLOWED_BY,Immunofluorescence assay,REVIEW_RELATION,,"Evidence supports a workflow sequence, but FOLLOWED_BY is absent from the canonical schema.",2,"Virus 
+isolation followed by an immunofluorescence assay for confirm || Virus 
+isolation followed by an immunofluorescence assay for confirmation generally requires 
+1–2 weeks and is possible only if the specimen is properly transported and stored to 
+preserve the viability of the virus in it."
+C0004793|CAUSES|C0205369,Base Sequence,CAUSES,Specific qualifier value,REJECT_ENDPOINT,,Specificity is described as a property of the assay; the linked qualifier endpoints do not establish this causal edge.,1,"The 
+TaqMan real-time PCR is highly specific due to the sequenc"
+C0439164|DETECTED_BY|C0183400,Optical density units,DETECTED_BY,Spectrophotometers,REVIEW_RELATION,,Evidence says optical density is measured by a spectrophotometer; MEASURED_BY is not in the canonical schema.,1,"The optical 
+density is measured by spectrophotometer."
+C1446409|DETECTED_BY|C0011315,Positive,DETECTED_BY,Dengue Virus,REJECT_ENDPOINT,,Evidence identifies IgA capture ELISA as the detection method; dengue virus is not the test endpoint.,1,"However, ratios may vary between laboratories, thus indicating the need for 
+better standardization of test performance (8).
+4.3.4.4 IgA
+Positive detection for serum anti-dengue IgA as measured by anti-dengue virus IgA 
+capture ELISA (AAC-ELISA) often occurs one day after that for IgM. The IgA titre peaks 
+around day 8 after onset of fever and decreases rapidly until it is undetectable by day 
+40."
+C0162337|CAUSES|C0546884,Vascular Permeability,CAUSES,Hypovolemia,MAP_REVERSE,CAUSED_BY,Hypovolemia due to vascular permeability; reverse endpoints to express the effect.,2,"Haemoconcentration, as estimated by an increase in haematocrit of 20% or more 
+compared with convalescent values, is suggestive of hypovolaemia due to vascular 
+permeability and plasma leakage. || red with convalescent values, is suggestive of hypovolaemia due to vascular 
+permeability and plasma leakage."
+C0950580|INDICATES|C0039593,sentinel,INDICATES,Testing,REVIEW_ENDPOINT,,Evidence describes sentinel surveillance and testing; the linked sentinel and testing concepts need contextual verification.,1,"Sentinel surveillance may also be 
+used to detect a “first case” (as the word “sentinel” suggests), such as testing for dengue 
+in a neurology ward to detect cases of dengue-related neurological disease, or post-
+mortem testing for dengue-related deaths."
+C0205263|CAUSES|C0231239,Induce (action),CAUSES,Fluctuation,REJECT_ENDPOINT,,Evidence says rainfall causes water-level fluctuations; rainfall is missing as the causal source.,1,"Tyre larvitraps 
+differ functionally from ovitraps in that water level fluctuations caused by rainfall induce the 
+hatching of eggs, and it is the larvae that are counted rather than the eggs deposited on 
+the inner surfaces of the trap."
+C0205473|CAUSES|C0011311,Serologic,CAUSES,Dengue Fever,REJECT_ENDPOINT,,"Evidence says dengue is caused by serologically related viruses; Serologic is an adjective, not the causal pathogen.",1,"6.2.3 Challenges 
+Since dengue is caused by four serologically related viruses, the first major problem 
+in developing a dengue vaccine is to develop not just one immunogen but four 
+immunogens that will induce a protective immune response against all four viruses 
+simultaneously."
+C0011315|AFFECTS_BODY_SYSTEM|C0026584,Dengue Virus,AFFECTS_BODY_SYSTEM,Culicidae,MAP,TRANSMITTED_BY,"Evidence describes mosquito transmission; Culicidae is a vector taxon, not a body system.",1,"The dengue viruses are arboviruses whose normal transmission cycle involves mosquitoes 
+(most commonly Ae. aegypti and Ae. albopictus) with humans as the vertebrate host, 
+without relying on other animal reservoirs."
+C0011315|CAUSES|C0020965,Dengue Virus,CAUSES,Active immunity,REVIEW_KEEP,CAUSED_BY,"Infection by dengue virus leads to protective immunity; direction is reversed for CAUSED_BY, but verify whether the source should be infection rather than virus.",1,"It is clear that an infection 
+by one dengue virus leads to lifelong protective immunity against the infecting virus, i.e. 
+homotypic immunity."
+C0014507|CAUSES|C0002454,Epidemiology,CAUSES,Americas,REJECT_EVIDENCE,,"Evidence describes epidemiological differences in the Americas, not epidemiology causing a geographic region.",1,"Trials need to take place in multiple countries 
+– particularly in both Asia and the Americas – due to the distinct epidemiological 
+characteristics and the viruses circulating in each region."

@@ -1,0 +1,73 @@
+﻿severity,category,item_id,message,recommendation
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C3899750,"CNS1 (classification): class 'DiagnosticTest' expects ['T059'], but node has ['T185'].",Review the entity class against its UMLS semantic types.
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C1336827,"Tropical Disease: class 'GeographicRegion' expects ['T083'], but node has ['T047'].",Review the entity class against its UMLS semantic types.
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C0041186,"Tropical Medicine: class 'GeographicRegion' expects ['T083'], but node has ['T091'].",Review the entity class against its UMLS semantic types.
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C0005818,"Blood Platelet Disorders: class 'LaboratoryTest' expects ['T059'], but node has ['T047'].",Review the entity class against its UMLS semantic types.
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C0005821,"Blood Platelets: class 'LaboratoryTest' expects ['T059'], but node has ['T025'].",Review the entity class against its UMLS semantic types.
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C0032173,"Platelet Activation: class 'LaboratoryTest' expects ['T059'], but node has ['T042'].",Review the entity class against its UMLS semantic types.
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C0679429,"platelet dysfunction: class 'LaboratoryTest' expects ['T059'], but node has ['T046'].",Review the entity class against its UMLS semantic types.
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C0086818,"Platelet Transfusion: class 'LaboratoryTest' expects ['T059'], but node has ['T061'].",Review the entity class against its UMLS semantic types.
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C0322859,"Aedes aegypti: class 'MosquitoSpecies' expects ['T001'], but node has ['T204'].",Review the entity class against its UMLS semantic types.
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C0322844,"Aedes albopictus: class 'MosquitoSpecies' expects ['T001'], but node has ['T204'].",Review the entity class against its UMLS semantic types.
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C0021572,"Insect Repellents: class 'PreventionMethod' expects ['T061'], but node has ['T131'].",Review the entity class against its UMLS semantic types.
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C2717996,"Mosquito Nets: class 'PreventionMethod' expects ['T061'], but node has ['T074'].",Review the entity class against its UMLS semantic types.
+REVIEW,SEMANTIC_TYPE_CLASS_MISMATCH,C0544309,"repellent: class 'PreventionMethod' expects ['T061'], but node has ['T131'].",Review the entity class against its UMLS semantic types.
+REVIEW,MISSING_SEMANTIC_TYPES,C1519222,Security - service: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,UNKNOWN_ENTITY_CLASS,C1519222,Security - service: ontology class is Unknown.,Review the UMLS definition and semantic types.
+REVIEW,MISSING_SEMANTIC_TYPES,C2828008,Burden: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,UNKNOWN_ENTITY_CLASS,C2828008,Burden: ontology class is Unknown.,Review the UMLS definition and semantic types.
+REVIEW,MISSING_SEMANTIC_TYPES,C0026584,Culicidae: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,MISSING_SEMANTIC_TYPES,C0012652,Disease Outbreaks: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,CLASS_NOT_IN_SCHEMA,C0012652,Disease Outbreaks: class 'EpidemiologicalEvent' is absent from the schema.,Review the class or formally add it to the ontology schema.
+REVIEW,MISSING_SEMANTIC_TYPES,C0949236,Pulse Pressure: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,MISSING_SEMANTIC_TYPES,C0034019,public health medicine (field): semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,UNKNOWN_ENTITY_CLASS,C0034019,public health medicine (field): ontology class is Unknown.,Review the UMLS definition and semantic types.
+REVIEW,MISSING_SEMANTIC_TYPES,C0043237,World Health Organization: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,UNKNOWN_ENTITY_CLASS,C0043237,World Health Organization: ontology class is Unknown.,Review the UMLS definition and semantic types.
+REVIEW,MISSING_SEMANTIC_TYPES,C0233601,Spraying behavior: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,MISSING_SEMANTIC_TYPES,C0013956,Emergency Situation: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,MISSING_SEMANTIC_TYPES,C0237834,Resistance (Psychotherapeutic): semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,UNKNOWN_ENTITY_CLASS,C0237834,Resistance (Psychotherapeutic): ontology class is Unknown.,Review the UMLS definition and semantic types.
+REVIEW,MISSING_SEMANTIC_TYPES,C1326927,pyrethroid resistance: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,MISSING_SEMANTIC_TYPES,C0441889,Levels (qualifier value): semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,UNKNOWN_ENTITY_CLASS,C0441889,Levels (qualifier value): ontology class is Unknown.,Review the UMLS definition and semantic types.
+REVIEW,MISSING_SEMANTIC_TYPES,C0030705,Patients: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,MISSING_SEMANTIC_TYPES,C0682638,Memory B Cells: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,MISSING_SEMANTIC_TYPES,C0010357,Cross Reactions: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,MISSING_SEMANTIC_TYPES,C0004793,Base Sequence: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,UNKNOWN_ENTITY_CLASS,C0004793,Base Sequence: ontology class is Unknown.,Review the UMLS definition and semantic types.
+REVIEW,MISSING_SEMANTIC_TYPES,C0205369,Specific qualifier value: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,UNKNOWN_ENTITY_CLASS,C0205369,Specific qualifier value: ontology class is Unknown.,Review the UMLS definition and semantic types.
+REVIEW,MISSING_SEMANTIC_TYPES,C0439164,Optical density units: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,MISSING_SEMANTIC_TYPES,C0183400,Spectrophotometers: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,MISSING_SEMANTIC_TYPES,C0162337,Vascular Permeability: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,UNKNOWN_ENTITY_CLASS,C0162337,Vascular Permeability: ontology class is Unknown.,Review the UMLS definition and semantic types.
+REVIEW,MISSING_SEMANTIC_TYPES,C0546884,Hypovolemia: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,UNKNOWN_ENTITY_CLASS,C0546884,Hypovolemia: ontology class is Unknown.,Review the UMLS definition and semantic types.
+REVIEW,MISSING_SEMANTIC_TYPES,C0950580,sentinel: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,UNKNOWN_ENTITY_CLASS,C0950580,sentinel: ontology class is Unknown.,Review the UMLS definition and semantic types.
+REVIEW,MISSING_SEMANTIC_TYPES,C0020965,Active immunity: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,MISSING_SEMANTIC_TYPES,C0014507,Epidemiology: semantic types are missing.,Recover UMLS metadata using the CUI.
+REVIEW,UNKNOWN_ENTITY_CLASS,C0014507,Epidemiology: ontology class is Unknown.,Review the UMLS definition and semantic types.
+ERROR,UNSUPPORTED_RELATION,C0332453|CAUSES|C1519222,Relationship type 'CAUSES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0011311|CAUSES|C2828008,Relationship type 'CAUSES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0026584|FOLLOWED_BY|C0012652,Relationship type 'FOLLOWED_BY' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0011311|OCCURS_IN_REGION|C0041703,Relationship type 'OCCURS_IN_REGION' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0949236|INDICATES|C0205082,Relationship type 'INDICATES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0034019|ASSOCIATED_WITH|C0043237,Relationship type 'ASSOCIATED_WITH' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0233601|RECOMMENDED_FOR|C0013956,Relationship type 'RECOMMENDED_FOR' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0441889|CAUSES|C0442808,Relationship type 'CAUSES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0003241|DETECTED_BY|C0020852,Relationship type 'DETECTED_BY' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0008055|CAUSES|C0015967,Relationship type 'CAUSES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0682638|CAUSES|C0010357,Relationship type 'CAUSES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0204727|FOLLOWED_BY|C0079603,Relationship type 'FOLLOWED_BY' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0004793|CAUSES|C0205369,Relationship type 'CAUSES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0439164|DETECTED_BY|C0183400,Relationship type 'DETECTED_BY' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C1446409|DETECTED_BY|C0011315,Relationship type 'DETECTED_BY' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0162337|CAUSES|C0546884,Relationship type 'CAUSES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0950580|INDICATES|C0039593,Relationship type 'INDICATES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0205263|CAUSES|C0231239,Relationship type 'CAUSES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0205473|CAUSES|C0011311,Relationship type 'CAUSES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0011315|AFFECTS_BODY_SYSTEM|C0026584,Relationship type 'AFFECTS_BODY_SYSTEM' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0011315|CAUSES|C0020965,Relationship type 'CAUSES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
+ERROR,UNSUPPORTED_RELATION,C0014507|CAUSES|C0002454,Relationship type 'CAUSES' is absent from ontology_schema.json.,Review the relation and standardize it against the canonical schema.
